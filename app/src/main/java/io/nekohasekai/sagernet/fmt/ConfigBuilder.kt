@@ -110,6 +110,10 @@ private fun SingBoxOptions.DNSServerOptions.migrateLegacyAddress(): SingBoxOptio
     if (sep >= 0) {
         scheme = rest.substring(0, sep).lowercase()
         rest = rest.substring(sep + 3)
+    } else if (rest == "local" || rest == "fakeip" || rest == "dhcp") {
+        // 没有 scheme 的特殊地址
+        scheme = rest
+        rest = ""
     }
     if (scheme.isEmpty()) scheme = "udp"
 
@@ -154,6 +158,9 @@ private fun SingBoxOptions.DNSServerOptions.migrateLegacyAddress(): SingBoxOptio
     }
     if (legacyResolver != null) map["domain_resolver"] = legacyResolver
     if (legacyStrategy != null) map["domain_strategy"] = legacyStrategy
+    // detour 指向一个「空的 direct 出站」在 sing-box 1.12+ 会报错
+    // (detour to an empty direct outbound makes no sense)；不写 detour 等价于默认直连
+    if (detour == TAG_DIRECT) detour = null
     return this
 }
 
