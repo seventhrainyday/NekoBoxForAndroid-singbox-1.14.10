@@ -2828,6 +2828,9 @@ public class SingBoxOptions {
 
         public Integer mtu;
 
+        // sing-box 1.12.0+: merged from inet4_address/inet6_address
+        public List<String> address;
+
         // Generate note: Listable
         public List<String> inet4_address;
 
