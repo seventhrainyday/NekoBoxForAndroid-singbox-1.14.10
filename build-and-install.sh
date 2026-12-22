@@ -26,7 +26,7 @@ done
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
-PACKAGE_DEBUG="moe.sb4a.debug"
+PACKAGE_DEBUG="moe.nekobox.singbox.debug"
 APK_DIR="app/build/outputs/apk/oss/debug"
 
 pick_apk() {

@@ -9,11 +9,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Optional: pass ref1nd|starifly to override conf for this run and rewrite conf.
 if [ "${1:-}" != "" ]; then
   case "$1" in
-    ref1nd|reF1nd|starifly|old|rollback)
+    upstream|sagernet|stable|ref1nd|reF1nd|starifly|old|rollback)
       export SING_BOX_UPSTREAM="$1"
       # normalize name written back to conf
       case "$1" in
         starifly|old|rollback) _write=starifly ;;
+        upstream|sagernet|stable) _write=upstream ;;
         *) _write=ref1nd ;;
       esac
       if [ -f "$SCRIPT_DIR/upstream.conf" ]; then
@@ -22,13 +23,13 @@ if [ "${1:-}" != "" ]; then
       fi
       ;;
     -h|--help)
-      echo "Usage: $0 [ref1nd|starifly]"
+      echo "Usage: $0 [upstream|ref1nd|starifly]"
       echo "  no args: apply upstream.conf"
       echo "  with arg: set conf + apply"
       exit 0
       ;;
     *)
-      echo "unknown upstream: $1 (use ref1nd|starifly)" >&2
+      echo "unknown upstream: $1 (use upstream|ref1nd|starifly)" >&2
       exit 1
       ;;
   esac
@@ -61,6 +62,16 @@ if ! git -C "$SING_BOX_TREE" cat-file -e "${COMMIT_SING_BOX}^{commit}" 2>/dev/nu
   git -C "$SING_BOX_TREE" fetch --tags --force origin "$COMMIT_SING_BOX"
 fi
 git -C "$SING_BOX_TREE" checkout --detach "$COMMIT_SING_BOX"
+
+# Re-apply the NekoBox libcore compatibility patches (upstream tree only).
+if [ -n "${SING_BOX_PATCH:-}" ] && [ -f "$SING_BOX_PATCH" ]; then
+  if git -C "$SING_BOX_TREE" apply --check "$SING_BOX_PATCH" 2>/dev/null; then
+    git -C "$SING_BOX_TREE" apply --whitespace=nowarn "$SING_BOX_PATCH"
+    echo ">> applied patch: $SING_BOX_PATCH"
+  else
+    echo ">> patch already applied (or not applicable): $SING_BOX_PATCH"
+  fi
+fi
 
 # Point go.mod path at the active tree
 if [ -e "$SING_BOX_LINK" ] && [ ! -L "$SING_BOX_LINK" ]; then
