@@ -777,6 +777,10 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
     if (bean.security != "tls") return null
     return OutboundTLSOptions().apply {
         enabled = true
+        // sing-box 1.14: 直连出站的 fragment 选项已移除，改用 tls.fragment
+        if (DataStore.enableTLSFragment) {
+            _hack_config_map["fragment"] = true
+        }
         insecure = bean.allowInsecure || DataStore.globalAllowInsecure
         if (bean.sni.isNotBlank()) server_name = bean.sni
         if (bean.alpn.isNotBlank()) {

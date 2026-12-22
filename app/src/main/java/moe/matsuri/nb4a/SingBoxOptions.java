@@ -113,6 +113,8 @@ public class SingBoxOptions {
 
         public List<SingBoxOption> outbounds;
 
+        public List<SingBoxOption> endpoints;
+
         public RouteOptions route;
 
         public ExperimentalOptions experimental;
@@ -3942,6 +3944,36 @@ public class SingBoxOptions {
 
         public String network;
 
+    }
+
+    public static class WireGuardEndpointOptions extends SingBoxOption {
+
+        public String type;
+
+        public String tag;
+
+        public Integer mtu;
+
+        public List<String> address;
+
+        public String private_key;
+
+        public List<WireGuardEndpointPeer> peers;
+    }
+
+    public static class WireGuardEndpointPeer {
+
+        public String address;
+
+        public Integer port;
+
+        public String public_key;
+
+        public String pre_shared_key;
+
+        public List<String> allowed_ips;
+
+        public List<Integer> reserved;
     }
 
     public static class Outbound_HysteriaOptions extends Outbound {
