@@ -1155,9 +1155,11 @@ fun buildConfig(
                 })
             }
             if (dnsHosts.isNotEmpty()) {
+                // sing-box 1.14: ip_accept_any 等 legacy address filter 字段需要 match_response，否则报错；
+                // 改用 preferred_by 匹配 hosts server 里存在的域名
                 dns.rules.add(0, DNSRule_DefaultOptions().apply {
                     server = TAG_DNS_HOSTS
-                    _hack_config_map["ip_accept_any"] = true
+                    _hack_config_map["preferred_by"] = listOf(TAG_DNS_HOSTS)
                 })
             }
             // avoid loopback
