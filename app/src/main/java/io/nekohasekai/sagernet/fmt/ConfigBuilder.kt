@@ -88,6 +88,83 @@ private fun parseDnsHosts(value: String): Map<String, List<String>> {
     return hosts.mapValues { (_, addresses) -> addresses.distinct() }
 }
 
+
+/**
+ * sing-box 1.12+ 新 DNS server 格式（旧 address 格式在 1.14.0 已移除）
+ * https://sing-box.sagernet.org/migration/#migrate-to-new-dns-server-formats
+ */
+private fun SingBoxOptions.DNSServerOptions.migrateLegacyAddress(): SingBoxOptions.DNSServerOptions {
+    val raw = address ?: return this
+    val map = _hack_config_map
+
+    val legacyResolver = address_resolver
+    val legacyStrategy = strategy
+    address = null
+    address_resolver = null
+    address_strategy = null
+    strategy = null
+
+    var rest = raw.trim()
+    var scheme = ""
+    val sep = rest.indexOf("://")
+    if (sep >= 0) {
+        scheme = rest.substring(0, sep).lowercase()
+        rest = rest.substring(sep + 3)
+    }
+    if (scheme.isEmpty()) scheme = "udp"
+
+    when (scheme) {
+        "local" -> map["type"] = "local"
+        "fakeip" -> map["type"] = "fakeip"
+        "dhcp" -> {
+            map["type"] = "dhcp"
+            if (rest.isNotEmpty() && rest != "auto") map["interface"] = rest
+        }
+        else -> {
+            map["type"] = scheme
+            var hostPort = rest
+            var path = ""
+            val slash = hostPort.indexOf('/')
+            if (slash >= 0) {
+                path = hostPort.substring(slash)
+                hostPort = hostPort.substring(0, slash)
+            }
+            var host = hostPort
+            var port: Int? = null
+            if (hostPort.startsWith("[")) {
+                val end = hostPort.indexOf(']')
+                if (end >= 0) {
+                    host = hostPort.substring(1, end)
+                    val after = hostPort.substring(end + 1)
+                    if (after.startsWith(":")) port = after.substring(1).toIntOrNull()
+                }
+            } else if (hostPort.count { it == ':' } == 1) {
+                host = hostPort.substringBefore(':')
+                port = hostPort.substringAfter(':').toIntOrNull()
+            }
+            map["server"] = host
+            if (port != null) map["server_port"] = port
+            if ((scheme == "https" || scheme == "h3") && path.isNotEmpty()) {
+                map["path"] = path
+            }
+            if (scheme == "tls" || scheme == "quic" || scheme == "https" || scheme == "h3") {
+                map["tls"] = mapOf("enabled" to true)
+            }
+        }
+    }
+    if (legacyResolver != null) map["domain_resolver"] = legacyResolver
+    if (legacyStrategy != null) map["domain_strategy"] = legacyStrategy
+    return this
+}
+
+/** dns-block 在 sing-box 1.14 已无对应 server 类型，改用 DNS rule action: predefined */
+private fun SingBoxOptions.DNSRule_DefaultOptions.applyDnsBlock() {
+    server = null
+    disable_cache = null
+    _hack_config_map["action"] = "predefined"
+    _hack_config_map["rcode"] = "NOERROR"
+}
+
 private fun serverHostOf(bean: AbstractBean): String? {
     val fallback = bean.serverAddress?.takeIf { it.isNotBlank() }
     if (bean is ConfigBean) {
@@ -272,7 +349,6 @@ fun buildConfig(
         dns = DNSOptions().apply {
             servers = mutableListOf()
             rules = mutableListOf()
-            independent_cache = true
         }
 
         fun autoDnsDomainStrategy(s: String): String? {
@@ -302,11 +378,8 @@ fun buildConfig(
                 }
                 endpoint_independent_nat = true
                 mtu = DataStore.mtu
-                domain_strategy = genDomainStrategy(DataStore.resolveDestination)
                 auto_route = true
                 strict_route = DataStore.strictRoute
-                sniff = needSniff
-                sniff_override_destination = needSniffOverride
                 when (ipv6Mode) {
                     IPv6Mode.DISABLE -> {
                         inet4_address = listOf(VpnService.PRIVATE_VLAN4_CLIENT + "/28")
@@ -327,9 +400,6 @@ fun buildConfig(
                 tag = TAG_MIXED
                 listen = bind
                 listen_port = DataStore.mixedPort
-                domain_strategy = genDomainStrategy(DataStore.resolveDestination)
-                sniff = needSniff
-                sniff_override_destination = needSniffOverride
                 if (DataStore.mixedInboundHasAuth) {
                     users = listOf(User().also { u ->
                         u.username = DataStore.mixedUsername
@@ -348,8 +418,7 @@ fun buildConfig(
             rules = mutableListOf()
             rule_set = mutableListOf()
 
-            // 添加并发拨号设置
-             concurrent_dial = DataStore.concurrentDial
+            // sing-box 上游没有 concurrent_dial（starifly fork 扩展），1.14 下会被当成未知字段
         }
 
         // returns outbound tag
@@ -897,8 +966,7 @@ fun buildConfig(
                         -2L -> {
                             if (shouldAddDnsRule) {
                                 userDNSRuleList += makeDnsRuleObj().apply {
-                                    server = "dns-block"
-                                    disable_cache = true
+                                    applyDnsBlock()
                                 }
                             }
 
@@ -908,8 +976,7 @@ fun buildConfig(
                                     if (tag.startsWith("ruleset-") && tagInfo != null && !tagInfo.second) {
                                         userDNSRuleList += DNSRule_DefaultOptions().apply {
                                             rule_set = mutableListOf(tag)
-                                            server = "dns-block"
-                                            disable_cache = true
+                                            applyDnsBlock()
                                         }
                                     }
                                 }
@@ -1005,15 +1072,10 @@ fun buildConfig(
         }
 
         dns.servers.add(DNSServerOptions().apply {
-            address = "rcode://success"
-            tag = "dns-block"
-        })
-
-        dns.servers.add(DNSServerOptions().apply {
             address = "local"
             tag = "dns-local"
             detour = TAG_DIRECT
-        })
+        }.migrateLegacyAddress())
 
         directDNS.firstOrNull().let {
             dns.servers.add(DNSServerOptions().apply {
@@ -1022,7 +1084,7 @@ fun buildConfig(
                 detour = TAG_DIRECT
                 address_resolver = "dns-local"
                 strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
-            })
+            }.migrateLegacyAddress())
         }
 
         remoteDns.firstOrNull().let {
@@ -1032,7 +1094,7 @@ fun buildConfig(
                 tag = "dns-remote"
                 address_resolver = "dns-direct"
                 strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
-            })
+            }.migrateLegacyAddress())
         }
         if (dnsHosts.isNotEmpty()) {
             dns.servers.add(DNSServerOptions().apply {
@@ -1075,17 +1137,13 @@ fun buildConfig(
                 source_ip_cidr = listOf("224.0.0.0/3", "ff00::/8")
                 action = "reject"
             })
-            // FakeDNS obj
+            // FakeDNS
             if (useFakeDns) {
-                dns.fakeip = DNSFakeIPOptions().apply {
-                    enabled = true
-                    inet4_range = "198.18.0.0/15"
-                    inet6_range = "fc00::/18"
-                }
                 dns.servers.add(DNSServerOptions().apply {
-                    address = "fakeip"
                     tag = "dns-fake"
-                    strategy = "ipv4_only"
+                    _hack_config_map["type"] = "fakeip"
+                    _hack_config_map["inet4_range"] = "198.18.0.0/15"
+                    _hack_config_map["inet6_range"] = "fc00::/18"
                 })
                 dns.rules.add(DNSRule_DefaultOptions().apply {
                     inbound = listOf(deviceInboundTag)
@@ -1127,12 +1185,36 @@ fun buildConfig(
                         address_resolver = "dns-direct"
                     }
                     strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy("server"))
-                })
+                }.migrateLegacyAddress())
                 dns.rules.add(0, DNSRule_DefaultOptions().apply {
                     makeSingBoxRule(hosts)
                     server = serverTag
                 })
             }
+
+            // sing-box 1.11+ 移除了 inbound 的 sniff / sniff_override_destination / domain_strategy 字段，
+            // 改为 route rule action（1.13 起旧字段直接报错）
+            val inboundActionRules = mutableListOf<Rule_DefaultOptions>()
+            val inboundTagsForActions = mutableListOf<String>()
+            if (isVPN && !DataStore.enableHevTun) inboundTagsForActions.add("tun-in")
+            inboundTagsForActions.add(TAG_MIXED)
+            val inboundDomainStrategy = genDomainStrategy(DataStore.resolveDestination)
+            inboundTagsForActions.forEach { inbTag ->
+                if (inboundDomainStrategy.isNotEmpty()) {
+                    inboundActionRules.add(Rule_DefaultOptions().apply {
+                        inbound = listOf(inbTag)
+                        action = "resolve"
+                        _hack_config_map["strategy"] = inboundDomainStrategy
+                    })
+                }
+                if (needSniff) {
+                    inboundActionRules.add(Rule_DefaultOptions().apply {
+                        inbound = listOf(inbTag)
+                        action = "sniff"
+                    })
+                }
+            }
+            if (inboundActionRules.isNotEmpty()) route.rules.addAll(0, inboundActionRules)
         }
 
         if (!forTest) _hack_custom_config = DataStore.globalCustomConfig
