@@ -3,6 +3,22 @@
 本仓库是 [behindflower/NekoBoxForAndroid](https://github.com/behindflower/NekoBoxForAndroid) 的修改版：
 libcore 换成官方 sing-box **v1.14.10**，并新增 **tsubasa** 协议支持。
 
+## v1.5.7-mod-01
+
+### 修复：tsubasa 链接解析把 userinfo 分隔冒号留在密码末尾（`passwordLen` 多 1，服务端静默丢包）
+
+- 根因：`tsubasa://PASSWORD@host` 这类链接被旧版解析成 `"PASSWORD:"`（okhttp 对缺失的 password 返回
+  空串，旧代码用 `pwd != null` 判断，空串也被拼上 `:`）。服务端 PSK 不匹配 → 静默丢包，
+  握手只看到 `i/o timeout`。
+- `TsubasaFmt.kt`：userinfo 按官方 `subscribe.ParseURI` 行为拆分（`username[:password]`），
+  末尾冒号一律去掉；`PASSWORD`、`PASSWORD:`、`user:secret` 三种写法分别得到
+  `PASSWORD`、`PASSWORD`、`user:secret`（与官方 Go 解析一致）。
+- 老节点数据迁移：`tsubasaPasswordMigrated` 标记，已存节点密码以 `:` 结尾的自动去掉（一次性）。
+- 调试日志脱敏：`ProxyInstance.buildConfig()` / `TestInstance` 打印配置前过 `redactConfig()`
+  （`password` / `private_key` / `auth_str` / `uuid` / `secret` / `token` / `psk` 等字段值替换为 `***`）；
+  `Try parse tsubasa link` 日志也改为 `redactLinkUserInfo()`（`tsubasa://***@host…`）。
+- 单测：`TsubasaLinkTest` 增 3 个冒号相关用例（6 个全过）+ `ConfigRedactionTest`（2 个全过）。
+
 ## v1.5.6-mod-01
 
 ### tsubasa：Android 上握手建立失败 → 加诊断 + 修正默认值 + 端到端验证

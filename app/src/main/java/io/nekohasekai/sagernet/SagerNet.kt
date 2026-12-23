@@ -118,8 +118,7 @@ class SagerNet : Application(),
     // 1.5.4: tsubasa 默认值对齐官方文档（FEC 两端都开、paths 4）。
     // 旧版导入的节点在库里存的是旧默认值（fec=false, paths=1），一次性迁移。
     private fun migrateTsubasaDefaults() {
-        if (DataStore.tsubasaDefaultsMigrated) return
-        try {
+        if (!DataStore.tsubasaDefaultsMigrated) try {
             val entities = io.nekohasekai.sagernet.database.SagerDatabase.proxyDao.getAll()
             var changed = 0
             for (entity in entities) {
@@ -136,6 +135,32 @@ class SagerNet : Application(),
             }
             DataStore.tsubasaDefaultsMigrated = true
             if (changed > 0) Logs.i("tsubasa defaults migrated: $changed profiles -> fec=true, paths=4")
+        } catch (t: Throwable) {
+            Logs.w(t)
+        }
+        migrateTsubasaPassword()
+    }
+
+    // 1.5.7: 旧版链接解析 bug 会把 userinfo 分隔冒号留在密码末尾（"<pwd>:"，passwordLen 多 1），
+    // 服务端静默丢包。已存节点的密码尾随冒号一次性去掉。
+    private fun migrateTsubasaPassword() {
+        if (DataStore.tsubasaPasswordMigrated) return
+        try {
+            val entities = io.nekohasekai.sagernet.database.SagerDatabase.proxyDao.getAll()
+            var changed = 0
+            for (entity in entities) {
+                if (entity.type != io.nekohasekai.sagernet.database.ProxyEntity.TYPE_TSUBASA) continue
+                val bean = entity.tsubasaBean ?: continue
+                val pwd = bean.password
+                if (pwd != null && pwd.endsWith(":")) {
+                    bean.password = pwd.trimEnd(':')
+                    entity.tsubasaBean = bean
+                    io.nekohasekai.sagernet.database.SagerDatabase.proxyDao.updateProxy(entity)
+                    changed++
+                }
+            }
+            DataStore.tsubasaPasswordMigrated = true
+            if (changed > 0) Logs.i("tsubasa password migrated: $changed profiles (trailing ':' removed)")
         } catch (t: Throwable) {
             Logs.w(t)
         }

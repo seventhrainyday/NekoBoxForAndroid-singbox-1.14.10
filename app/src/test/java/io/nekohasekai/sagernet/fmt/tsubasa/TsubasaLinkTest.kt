@@ -61,4 +61,36 @@ class TsubasaLinkTest {
         assertEquals(4, bean.paths)
         assertEquals(0.001, bean.fecTarget!!.toDouble(), 0.0000001)
     }
+
+    // 1.5.7：userinfo 分隔冒号曾留在密码末尾（"<pwd>:"），服务端静默丢包。
+    // 不带冒号 / 带冒号分隔 两种写法必须解析出同一个密码，长度与原始密码一致。
+    @Test
+    fun colonFormsYieldSamePasswordWithoutTrailingColon() {
+        val original = "example-password-1"
+        val plain = parseTsubasaLink("tsubasa://$original@node.example.com:15300?obfs=tls#n")
+        val trailingColon = parseTsubasaLink("tsubasa://$original:@node.example.com:15300?obfs=tls#n")
+        assertEquals(original, plain.password)
+        assertEquals(original, trailingColon.password)
+        assertEquals(original.length, plain.password.length)
+        assertEquals(plain.password.length, trailingColon.password.length)
+        assertFalse(plain.password.endsWith(":"))
+        assertFalse(trailingColon.password.endsWith(":"))
+    }
+
+    // 对照官方 subscribe.ParseURI: "tsubasa://user:secret@host" -> password "user:secret"（冒号保留在中间）
+    @Test
+    fun colonSeparatedUserInfoMatchesOfficialParser() {
+        val bean = parseTsubasaLink("tsubasa://user:secret@example.com:443")
+        assertEquals("user:secret", bean.password)
+        assertEquals("user:secret".length, bean.password.length)
+        assertFalse(bean.password.endsWith(":"))
+    }
+
+    @Test
+    fun trailingColonIsStrippedFromLongerUserColonPassword() {
+        // "user:secret:" 去掉末尾冒号，中间冒号保留
+        val bean = parseTsubasaLink("tsubasa://user:secret:@example.com:443")
+        assertEquals("user:secret", bean.password)
+        assertEquals("user:secret".length, bean.password.length)
+    }
 }

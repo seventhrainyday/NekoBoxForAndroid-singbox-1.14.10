@@ -11,6 +11,8 @@ object Key {
 
     const val TSUBASA_DEFAULTS_MIGRATED = "tsubasaDefaultsMigrated"
 
+    const val TSUBASA_PASSWORD_MIGRATED = "tsubasaPasswordMigrated"
+
     const val CLEAR_CACHE = "clearCache"
     /**
      * Staged in-app update release name (e.g. 1.4.2-mod-07).

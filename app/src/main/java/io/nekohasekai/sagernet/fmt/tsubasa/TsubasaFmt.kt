@@ -16,7 +16,10 @@ fun parseTsubasaLink(url: String): TsubasaBean {
     bean.name = link.fragment ?: ""
     val user = link.username
     val pwd = link.password
-    bean.password = if (pwd.isNullOrEmpty()) user else "$user:$pwd"
+    // 对照官方 subscribe.ParseURI：username[:password]，两段都有则保留冒号连接；
+    // okhttp 对 password 缺失返回 ""，不带冒号形式与带冒号形式必须解析出同一个密码。
+    // 末尾冒号（空 password 段 / 旧版本遗留）一律去掉。
+    bean.password = (if (pwd.isNullOrEmpty()) user else "$user:$pwd").trimEnd(':')
     link.queryParameter("transport")?.also { bean.transport = it.lowercase() }
     link.queryParameter("obfs")?.also {
         bean.obfsPrefix = it.lowercase()

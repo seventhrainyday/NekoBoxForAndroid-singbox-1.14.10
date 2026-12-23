@@ -243,7 +243,7 @@ suspend fun parseProxies(text: String): List<AbstractBean> {
                 Logs.w(it)
             }
         } else if (startsWith("tsubasa://")) {
-            Logs.d("Try parse tsubasa link: $this")
+            Logs.d("Try parse tsubasa link: " + redactLinkUserInfo(this))
             runCatching {
                 entities.add(parseTsubasaLink(this))
             }.onFailure {
