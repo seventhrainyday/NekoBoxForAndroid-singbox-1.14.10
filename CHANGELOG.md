@@ -3,6 +3,20 @@
 本仓库是 [behindflower/NekoBoxForAndroid](https://github.com/behindflower/NekoBoxForAndroid) 的修改版：
 libcore 换成官方 sing-box **v1.14.10**，并新增 **tsubasa** 协议支持。
 
+## v1.5.8-mod-01
+
+### 修复「检查更新」：查的是上游仓库 + 版本比较是 contains/!=，会把 1.5.7 提示降级到 1.4.2
+
+- 仓库换成 `seventhrainyday/NekoBoxForAndroid-singbox-1.14.10`；「检查更新（正式版）」查 `releases/latest`；
+  「预览版」改为查 `releases?per_page=30` 列表取最新的 prerelease（我们没有 preview tag，没有 prerelease 就提示已是最新）。
+- 版本比较改为真比较（`utils/UpdateChecker.kt`）：从 tag（`v1.5.7-mod-01-singbox-1.14.10`）解析
+  `x.y.z` 与 `-mod-NN`，按 (major, minor, patch, mod) 比较；只有远端**严格大于**当前版本才提示更新，
+  相等 / 更旧 / tag 格式异常一律「已是最新」；不再用 `contains` / `!=`。
+- 资产选择 `UpdateChecker.pickApkAsset`：按 `Build.SUPPORTED_ABIS` 顺序匹配 `-<abi>.apk` 后缀
+  （`NekoBox-<版本>-arm64-v8a.apk` 等），不再乱回退到不匹配 ABI 的包。
+- 单测 `UpdateCheckerTest` 6 例：远端更新 / 相等 / 更旧 / tag 格式异常 / 版本解析 / 资产按 ABI 选择。
+- About 页的版本/GitHub 链接也指向本仓库。
+
 ## v1.5.7-mod-01
 
 ### 修复：tsubasa 链接解析把 userinfo 分隔冒号留在密码末尾（`passwordLen` 多 1，服务端静默丢包）

@@ -28,6 +28,7 @@ import io.nekohasekai.sagernet.databinding.LayoutProgressBinding
 import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.plugin.PluginManager.loadString
 import io.nekohasekai.sagernet.utils.PackageCache
+import io.nekohasekai.sagernet.utils.UpdateChecker
 import io.nekohasekai.sagernet.widget.ListListener
 import libcore.Libcore
 import moe.matsuri.nb4a.plugin.Plugins
@@ -36,6 +37,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import moe.matsuri.nb4a.utils.Util
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -98,7 +100,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                 .subText(SagerNet.appVersionNameForDisplay)
                                 .setOnClickAction {
                                     requireContext().launchCustomTab(
-                                        "https://github.com/behindflower/NekoBoxForAndroid/releases"
+                                        "https://github.com/${UpdateChecker.REPO}/releases"
                                     )
                                 }
                                 .build())
@@ -198,7 +200,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                                 .text(R.string.github)
                                 .setOnClickAction {
                                     requireContext().launchCustomTab(
-                                        "https://github.com/behindflower/NekoBoxForAndroid"
+                                        "https://github.com/${UpdateChecker.REPO}"
 
                                     )
                                 }
@@ -238,31 +240,30 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                         )
                     }
                     try {
-                        val response = client.newRequest().apply {
-                            if (checkPreview) {
-                                setURL("https://api.github.com/repos/behindflower/NekoBoxForAndroid/releases/tags/preview")
-                            } else {
-                                setURL("https://api.github.com/repos/behindflower/NekoBoxForAndroid/releases/latest")
-                            }
-                        }.execute()
-                        val release = JSONObject(Util.getStringBox(response.contentString))
-                        val releaseName = release.getString("name")
-                        val releaseUrl = release.getString("html_url")
-                        var haveUpdate = releaseName.isNotBlank()
-                        haveUpdate = if (isPreview) {
-                            if (checkPreview) {
-                                haveUpdate && releaseName != BuildConfig.PRE_VERSION_NAME
-                            } else {
-                                // User: 1.3.9 pre-1.4.0 Stable: 1.3.9 -> No update
-                                haveUpdate && releaseName != BuildConfig.VERSION_NAME
-                            }
+                        // 只查我们自己的仓库：正式版查 releases/latest；
+                        // 预览版查 releases 列表里最新的 prerelease（没有就提示已是最新）。
+                        val release: JSONObject? = if (checkPreview) {
+                            val response = client.newRequest().apply {
+                                setURL("https://api.github.com/repos/${UpdateChecker.REPO}/releases?per_page=30")
+                            }.execute()
+                            findLatestPrerelease(JSONArray(Util.getStringBox(response.contentString)))
                         } else {
-                            // User: 1.4.0 Preview: pre-1.4.0 -> No update
-                            // User: 1.4.0 Preview: pre-1.4.1 -> Update
-                            // User: 1.4.0 Stable: 1.4.0 -> No update
-                            // User: 1.4.0 Stable: 1.4.1 -> Update
-                            haveUpdate && !releaseName.contains(BuildConfig.VERSION_NAME)
+                            val response = client.newRequest().apply {
+                                setURL("https://api.github.com/repos/${UpdateChecker.REPO}/releases/latest")
+                            }.execute()
+                            JSONObject(Util.getStringBox(response.contentString))
                         }
+                        if (release == null) {
+                            runOnMainDispatcher {
+                                Toast.makeText(app, R.string.check_update_no, Toast.LENGTH_SHORT).show()
+                            }
+                            return@runOnIoDispatcher
+                        }
+                        val tagName = release.optString("tag_name").ifBlank { release.optString("name") }
+                        val releaseName = release.optString("name").ifBlank { tagName }
+                        val releaseUrl = release.optString("html_url")
+                        // 真比较版本号：只有远端 tag 严格大于当前版本才提示更新。
+                        val haveUpdate = UpdateChecker.isNewer(tagName, BuildConfig.VERSION_NAME)
                         val assets = release.optJSONArray("assets")?.filterIsInstance<JSONObject>().orEmpty()
                         val apkAsset = pickApkAsset(assets)
                         runOnMainDispatcher {
@@ -319,25 +320,25 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
             }
         }
 
-        /** Prefer the first SUPPORTED_ABIS entry that has a matching per-ABI release APK. */
+        /** 我们的仓库没有 preview tag：取 releases 列表里最新的（列表按创建时间倒序）格式合法的 prerelease。 */
+        private fun findLatestPrerelease(releases: JSONArray): JSONObject? {
+            for (i in 0 until releases.length()) {
+                val release = releases.optJSONObject(i) ?: continue
+                if (!release.optBoolean("prerelease", false)) continue
+                val tag = release.optString("tag_name").ifBlank { release.optString("name") }
+                if (UpdateChecker.parseVersion(tag) == null) continue
+                return release
+            }
+            return null
+        }
+
+        /** 按设备 ABI 选 NekoBox-<版本>-<abi>.apk（纯逻辑在 UpdateChecker.pickApkAsset）。 */
         private fun pickApkAsset(assets: List<JSONObject>): JSONObject? {
-            val apkAssets = assets.filter { asset ->
-                val name = asset.getStr("name")?.lowercase() ?: return@filter false
-                name.endsWith(".apk")
-            }
-            if (apkAssets.isEmpty()) return null
-            for (abi in Build.SUPPORTED_ABIS) {
-                if (abi.isNullOrBlank()) continue
-                val needle = "-$abi.apk"
-                apkAssets.find { (it.getStr("name") ?: "").contains(needle, ignoreCase = true) }
-                    ?.let { return it }
-            }
-            // universal / single apk without abi suffix
-            return apkAssets.find { asset ->
-                val name = asset.getStr("name")?.lowercase() ?: return@find false
-                !name.contains("arm64") && !name.contains("armeabi") &&
-                    !name.contains("x86_64") && !name.contains("x86")
-            } ?: apkAssets.firstOrNull()
+            val names = assets.mapNotNull { it.getStr("name") }
+            val picked = UpdateChecker.pickApkAsset(
+                names, Build.SUPPORTED_ABIS.filter { it.isNotBlank() }
+            ) ?: return null
+            return assets.firstOrNull { it.getStr("name") == picked }
         }
 
         private fun openReleasePage(releaseUrl: String) {
