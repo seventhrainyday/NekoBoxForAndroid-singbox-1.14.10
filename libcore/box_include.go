@@ -39,6 +39,7 @@ import (
 	"github.com/sagernet/sing-box/protocol/vless"
 	"github.com/sagernet/sing-box/protocol/vmess"
 	"github.com/sagernet/sing-box/protocol/wireguard"
+	"github.com/sagernet/sing-box/protocol/tsubasa"
 
 	"libcore/protocol/juicity"
 
@@ -97,6 +98,7 @@ func nekoboxAndroidEndpointRegistry() *endpoint.Registry {
 	registry := endpoint.NewRegistry()
 
 	wireguard.RegisterEndpoint(registry)
+	tsubasa.RegisterEndpoint(registry)
 
 	return registry
 }

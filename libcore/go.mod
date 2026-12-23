@@ -18,6 +18,7 @@ require (
 )
 
 require (
+	github.com/AFK-in-RL/tsubasa v1.310.34 // indirect
 	github.com/ajg/form v1.5.1 // indirect
 	github.com/andybalholm/brotli v1.1.0 // indirect
 	github.com/anytls/sing-anytls v0.0.11 // indirect
