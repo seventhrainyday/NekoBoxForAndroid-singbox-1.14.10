@@ -36,6 +36,8 @@ import io.nekohasekai.sagernet.fmt.juicity.JuicityBean
 import io.nekohasekai.sagernet.fmt.juicity.toUri
 import io.nekohasekai.sagernet.fmt.v2ray.*
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
+import io.nekohasekai.sagernet.fmt.tsubasa.TsubasaBean
+import io.nekohasekai.sagernet.fmt.tsubasa.toUri
 import io.nekohasekai.sagernet.ktx.app
 import io.nekohasekai.sagernet.ui.profile.*
 import moe.matsuri.nb4a.SingBoxOptions.BrutalOptions
@@ -83,6 +85,7 @@ data class ProxyEntity(
     var configBean: ConfigBean? = null,
     var balancerBean: BalancerBean? = null,
     var snellBean: SnellBean? = null,
+    var tsubasaBean: TsubasaBean? = null,
 ) : Serializable() {
 
     companion object {
@@ -105,6 +108,7 @@ data class ProxyEntity(
         const val TYPE_ANYTLS = 22
         const val TYPE_JUICITY = 23
         const val TYPE_SNELL = 24
+        const val TYPE_TSUBASA = 25
 
         const val TYPE_CONFIG = 998
         const val TYPE_NEKO = 999
@@ -197,6 +201,7 @@ data class ProxyEntity(
             TYPE_NEKO -> nekoBean = KryoConverters.nekoDeserialize(byteArray)
             TYPE_CONFIG -> configBean = KryoConverters.configDeserialize(byteArray)
             TYPE_SNELL -> snellBean = KryoConverters.snellDeserialize(byteArray)
+            TYPE_TSUBASA -> tsubasaBean = KryoConverters.tsubasaDeserialize(byteArray)
             TYPE_BALANCER -> balancerBean = KryoConverters.balancerBeanDeserialize(byteArray)
         }
     }
@@ -223,6 +228,7 @@ data class ProxyEntity(
         TYPE_NEKO -> nekoBean!!.displayType()
         TYPE_CONFIG -> configBean!!.displayType()
         TYPE_SNELL -> "Snell"
+        TYPE_TSUBASA -> "Tsubasa"
         else -> "Undefined type $type"
     }
 
@@ -252,6 +258,7 @@ data class ProxyEntity(
             TYPE_NEKO -> nekoBean
             TYPE_CONFIG -> configBean
             TYPE_SNELL -> snellBean
+            TYPE_TSUBASA -> tsubasaBean
             else -> error("Undefined type $type")
         } ?: error("Null ${displayType()} profile")
     }
@@ -290,6 +297,7 @@ data class ProxyEntity(
             is JuicityBean -> toUri()
             is AnyTLSBean -> toUri()
             is SnellBean -> toUri()
+            is TsubasaBean -> toUri()
             is NekoBean -> ""
             else -> toUniversalLink()
         }
@@ -532,6 +540,11 @@ data class ProxyEntity(
                 snellBean = bean
             }
 
+            is TsubasaBean -> {
+                type = TYPE_TSUBASA
+                tsubasaBean = bean
+            }
+
             is ChainBean -> {
                 type = TYPE_CHAIN
                 chainBean = bean
@@ -580,6 +593,7 @@ data class ProxyEntity(
                 TYPE_BALANCER -> BalancerSettingsActivity::class.java
                 TYPE_CONFIG -> ConfigSettingActivity::class.java
                 TYPE_SNELL -> SnellSettingsActivity::class.java
+                TYPE_TSUBASA -> TsubasaSettingsActivity::class.java
                 else -> throw IllegalArgumentException()
             }
         ).apply {

@@ -31,6 +31,8 @@ import io.nekohasekai.sagernet.fmt.snell.SnellBean
 import io.nekohasekai.sagernet.fmt.snell.buildSingBoxOutboundSnellBean
 import io.nekohasekai.sagernet.fmt.wireguard.WireGuardBean
 import io.nekohasekai.sagernet.fmt.wireguard.buildSingBoxEndpointWireguardBean
+import io.nekohasekai.sagernet.fmt.tsubasa.TsubasaBean
+import io.nekohasekai.sagernet.fmt.tsubasa.buildSingBoxEndpointTsubasa
 import io.nekohasekai.sagernet.ktx.isIpAddress
 import io.nekohasekai.sagernet.ktx.mkPort
 import io.nekohasekai.sagernet.utils.PackageCache
@@ -603,6 +605,9 @@ fun buildConfig(
                         is WireGuardBean ->
                             buildSingBoxEndpointWireguardBean(bean)
 
+                        is TsubasaBean ->
+                            buildSingBoxEndpointTsubasa(bean)
+
                         is SSHBean ->
                             buildSingBoxOutboundSSHBean(bean)
 
@@ -697,7 +702,7 @@ fun buildConfig(
                     }
                 }
 
-                if (currentOutbound is SingBoxOptions.WireGuardEndpointOptions) {
+                if (currentOutbound is SingBoxOptions.WireGuardEndpointOptions || currentOutbound is SingBoxOptions.TsubasaEndpointOptions) {
                     endpoints.add(currentOutbound)
                 } else {
                     outbounds.add(currentOutbound)

@@ -3946,6 +3946,53 @@ public class SingBoxOptions {
 
     }
 
+    public static class TsubasaEndpointOptions extends SingBoxOption {
+
+        public String type;
+
+        public String tag;
+
+        public String server;
+
+        public String password;
+
+        public String address;
+
+        public String dns;
+
+        public Integer mtu;
+
+        public String transport;
+
+        public String sni;
+
+        public Boolean insecure;
+
+        public Boolean obfs;
+
+        public String obfs_prefix;
+
+        public String look;
+
+        public String look_name;
+
+        public Integer paths;
+
+        public Boolean fec;
+
+        public Integer fec_gen;
+
+        public Integer fec_min;
+
+        public Double fec_target;
+
+        public String policy;
+
+        public String window;
+
+        public Integer keepalive;
+    }
+
     public static class WireGuardEndpointOptions extends SingBoxOption {
 
         public String type;

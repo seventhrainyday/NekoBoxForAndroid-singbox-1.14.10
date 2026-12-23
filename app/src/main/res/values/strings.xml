@@ -707,4 +707,25 @@
     <string name="snell_reuse">Reuse</string>
     <string name="snell_reuse_summary">v4-v6 only</string>
 
+    <string name="tsubasa_password">Password</string>
+    <string name="tsubasa_address">Tunnel address (ip/prefix)</string>
+    <string name="tsubasa_dns">DNS (through tunnel)</string>
+    <string name="tsubasa_transport">Transport</string>
+    <string name="tsubasa_sni">SNI</string>
+    <string name="tsubasa_insecure">Allow insecure</string>
+    <string name="tsubasa_obfs">Obfuscation</string>
+    <string name="tsubasa_obfs_prefix">Obfs prefix (none/tls)</string>
+    <string name="tsubasa_look">Look (empty/quic/tls)</string>
+    <string name="tsubasa_paths">Paths</string>
+    <string name="tsubasa_fec">FEC</string>
+    <string name="tsubasa_fec_gen">FEC generation size</string>
+    <string name="tsubasa_fec_min">FEC min redundancy</string>
+    <string name="tsubasa_fec_target">FEC residual target</string>
+    <string name="tsubasa_policy">Reshaping policy (auto/padup/split)</string>
+    <string name="tsubasa_window">Drop window (auto/none/LO-HI)</string>
+    <string name="tsubasa_keepalive">Keepalive (seconds)</string>
+    <string-array name="tsubasa_transport">
+        <item>udp</item>
+        <item>tcp</item>
+    </string-array>
 </resources>

@@ -1,0 +1,126 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <EditTextPreference
+        app:icon="@drawable/ic_social_emoji_symbols"
+        app:key="name"
+        app:title="@string/profile_name"
+        app:useSimpleSummaryProvider="true" />
+
+    <PreferenceCategory app:title="@string/proxy_cat">
+        <EditTextPreference
+            app:icon="@drawable/ic_hardware_router"
+            app:key="serverAddress"
+            app:title="@string/server_address"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_maps_directions_boat"
+            app:key="serverPort"
+            app:title="@string/server_port"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:dialogLayout="@layout/layout_password_dialog"
+            app:icon="@drawable/ic_settings_password"
+            app:key="password"
+            app:title="@string/tsubasa_password" />
+        <EditTextPreference
+            app:defaultValue="10.9.0.2/24"
+            app:icon="@drawable/ic_baseline_domain_24"
+            app:key="address"
+            app:title="@string/tsubasa_address"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="1.1.1.1"
+            app:icon="@drawable/ic_action_dns"
+            app:key="dns"
+            app:title="@string/tsubasa_dns"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="1452"
+            app:icon="@drawable/baseline_public_24"
+            app:key="mtu"
+            app:title="@string/mtu"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:defaultValue="udp"
+            app:entries="@array/tsubasa_transport"
+            app:entryValues="@array/tsubasa_transport"
+            app:icon="@drawable/ic_baseline_compare_arrows_24"
+            app:key="transport"
+            app:title="@string/tsubasa_transport"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_baseline_https_24"
+            app:key="sni"
+            app:title="@string/tsubasa_sni"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_baseline_lock_24"
+            app:key="insecure"
+            app:title="@string/tsubasa_insecure" />
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_baseline_security_24"
+            app:key="obfs"
+            app:title="@string/tsubasa_obfs" />
+        <EditTextPreference
+            app:defaultValue="none"
+            app:icon="@drawable/ic_baseline_security_24"
+            app:key="obfsPrefix"
+            app:title="@string/tsubasa_obfs_prefix"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:icon="@drawable/ic_baseline_shutter_speed_24"
+            app:key="look"
+            app:title="@string/tsubasa_look"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="1"
+            app:icon="@drawable/ic_baseline_speed_24"
+            app:key="paths"
+            app:title="@string/tsubasa_paths"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreference
+            app:defaultValue="false"
+            app:icon="@drawable/ic_baseline_memory_24"
+            app:key="fec"
+            app:title="@string/tsubasa_fec" />
+        <EditTextPreference
+            app:defaultValue="16"
+            app:icon="@drawable/ic_baseline_tune_24"
+            app:key="fecGen"
+            app:title="@string/tsubasa_fec_gen"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="0"
+            app:icon="@drawable/ic_baseline_tune_24"
+            app:key="fecMin"
+            app:title="@string/tsubasa_fec_min"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="0.001"
+            app:icon="@drawable/ic_baseline_tune_24"
+            app:key="fecTarget"
+            app:title="@string/tsubasa_fec_target"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="auto"
+            app:icon="@drawable/ic_baseline_tune_24"
+            app:key="policy"
+            app:title="@string/tsubasa_policy"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="auto"
+            app:icon="@drawable/ic_baseline_tune_24"
+            app:key="window"
+            app:title="@string/tsubasa_window"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:defaultValue="15"
+            app:icon="@drawable/ic_baseline_timelapse_24"
+            app:key="keepalive"
+            app:title="@string/tsubasa_keepalive"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>
