@@ -1011,6 +1011,12 @@ fun buildConfig(
             }
         }
 
+        // route.final 必须始终指向主代理（规则模式 / forTest 也一样）。
+        // endpoint（WireGuard / tsubasa）不在 outbounds 列表里，final 为空时
+        // sing-box 会拿第一个 outbound（direct）当默认出口 →
+        // 规则模式下全部流量、URL 测试都走直连（「连接成功但流量不走代理」）。
+        route.final_ = mainProxyTag
+
         // 对 rule_set tag 去重
         if (route.rule_set != null) {
             route.rule_set = route.rule_set.distinctBy { it.tag }
@@ -1077,6 +1083,9 @@ fun buildConfig(
             if (!forTest) dns.servers.add(DNSServerOptions().apply {
                 address = it ?: throw Exception("No remote DNS, check your settings!")
                 tag = "dns-remote"
+                // 远程 DNS 必须经主代理隧道：sing-box 的 DNS 传输默认用「空 direct 出站」
+                // 直连拨号（不走路由表），不写 detour 就会绕过代理泄漏。
+                detour = mainProxyTag
                 address_resolver = "dns-direct"
                 strategy = autoDnsDomainStrategy(SingBoxOptionsUtil.domainStrategy(tag))
             }.migrateLegacyAddress())

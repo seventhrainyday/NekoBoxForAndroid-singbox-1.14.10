@@ -4,6 +4,7 @@ import io.nekohasekai.sagernet.fmt.AbstractBean
 import io.nekohasekai.sagernet.ktx.wrapIPV6Host
 import moe.matsuri.nb4a.SingBoxOptions
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.net.URLEncoder
 
 // tsubasa://PASSWORD@host:port?transport=tcp&obfs=tls&sni=x&look=quic&ip=10.9.0.5/24#Name
 fun parseTsubasaLink(url: String): TsubasaBean {
@@ -15,7 +16,7 @@ fun parseTsubasaLink(url: String): TsubasaBean {
     bean.name = link.fragment ?: ""
     val user = link.username
     val pwd = link.password
-    bean.password = if (pwd != null) "$user:$pwd" else user
+    bean.password = if (pwd.isNullOrEmpty()) user else "$user:$pwd"
     link.queryParameter("transport")?.also { bean.transport = it.lowercase() }
     link.queryParameter("obfs")?.also {
         bean.obfsPrefix = it.lowercase()
@@ -24,6 +25,7 @@ fun parseTsubasaLink(url: String): TsubasaBean {
     link.queryParameter("sni")?.also { bean.sni = it }
     link.queryParameter("look")?.also { bean.look = it.lowercase() }
     link.queryParameter("ip")?.also { bean.address = it }
+    link.queryParameter("via")?.also { bean.via = it }
     bean.initializeDefaultValues()
     return bean
 }
@@ -37,6 +39,8 @@ fun TsubasaBean.toUri(): String {
     if (obfs == true && obfsPrefix.isNotBlank() && obfsPrefix != "none") params.add("obfs=$obfsPrefix")
     if (sni.isNotBlank()) params.add("sni=$sni")
     if (look.isNotBlank()) params.add("look=$look")
+    if (address.isNotBlank()) params.add("ip=" + URLEncoder.encode(address, "UTF-8"))
+    if (!via.isNullOrBlank()) params.add("via=" + URLEncoder.encode(via, "UTF-8"))
     if (params.isNotEmpty()) sb.append("?").append(params.joinToString("&"))
     if (name.isNotBlank()) sb.append("#").append(name)
     return sb.toString()

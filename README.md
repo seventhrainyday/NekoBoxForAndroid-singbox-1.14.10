@@ -19,6 +19,8 @@ source version. Please do not download it.**
 
 https://t.me/Matsuridayo
 
+本 fork（sing-box 1.14.10 + tsubasa）的更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 项目主页 & 文档 / Homepage & Documents
 
 https://matsuridayo.github.io
@@ -40,6 +42,7 @@ https://matsuridayo.github.io
 * Juicity
 * Hysteria 1/2
 * WireGuard
+* Tsubasa (tsubasa endpoint)
 * Trojan-Go (trojan-go-plugin)
 * NaïveProxy (naive-plugin)
 * Mieru (mieru-plugin)

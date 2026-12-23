@@ -31,6 +31,7 @@ public class TsubasaBean extends AbstractBean {
     public String policy;
     public String window;
     public Integer keepalive;
+    public String via;
 
     @Override
     public void initializeDefaultValues() {
@@ -54,11 +55,12 @@ public class TsubasaBean extends AbstractBean {
         if (policy == null) policy = "auto";
         if (window == null) window = "auto";
         if (keepalive == null) keepalive = 15;
+        if (via == null) via = "";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(password);
         output.writeString(address);
@@ -79,6 +81,7 @@ public class TsubasaBean extends AbstractBean {
         output.writeString(policy);
         output.writeString(window);
         output.writeInt(keepalive);
+        output.writeString(via);
     }
 
     @Override
@@ -104,6 +107,10 @@ public class TsubasaBean extends AbstractBean {
         policy = input.readString();
         window = input.readString();
         keepalive = input.readInt();
+        if (version >= 2) {
+            via = input.readString();
+        }
+        if (via == null) via = "";
     }
 
     @Override
