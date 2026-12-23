@@ -47,8 +47,8 @@ public class TsubasaBean extends AbstractBean {
         if (obfsPrefix == null) obfsPrefix = "none";
         if (look == null) look = "";
         if (lookName == null) lookName = "";
-        if (paths == null) paths = 1;
-        if (fec == null) fec = false;
+        if (paths == null) paths = 4;
+        if (fec == null) fec = true;
         if (fecGen == null) fecGen = 16;
         if (fecMin == null) fecMin = 0;
         if (fecTarget == null) fecTarget = "0.001";

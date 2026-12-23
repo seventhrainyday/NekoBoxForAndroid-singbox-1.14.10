@@ -47,11 +47,18 @@ func (w *boxPlatformInterfaceWrapper) UsePlatformAutoDetectInterfaceControl() bo
 func (w *boxPlatformInterfaceWrapper) AutoDetectInterfaceControl(fd int) error {
 	// call protect_path
 	if !isBgProcess {
-		_ = sendFdToProtect(fd, "protect_path")
+		if err := sendFdToProtect(fd, "protect_path"); err != nil {
+			log.Println("protect: sendFdToProtect(fd=", fd, ") failed:", err)
+			return err
+		}
 		return nil
 	}
 	// bg process call VPNService
-	return intfBox.AutoDetectInterfaceControl(int32(fd))
+	if err := intfBox.AutoDetectInterfaceControl(int32(fd)); err != nil {
+		log.Println("protect: VpnService.protect(fd=", fd, ") failed:", err)
+		return err
+	}
+	return nil
 }
 
 func (w *boxPlatformInterfaceWrapper) UsePlatformInterface() bool {

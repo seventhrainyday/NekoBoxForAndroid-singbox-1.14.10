@@ -9,15 +9,15 @@ class TsubasaLinkTest {
 
     @Test
     fun parseFullLink() {
-        val link = "tsubasa://L4wCp8q6wXpO7HPVkJo8nPhQ9nRNT9K9@187.7.197.22:15400?ip=10.9.0.2%2F24&obfs=tls#187.7.197.22"
+        val link = "tsubasa://example-password-1@node.example.com:15300?ip=10.9.0.2%2F24&obfs=tls#node.example.com"
         val bean = parseTsubasaLink(link)
-        assertEquals("187.7.197.22", bean.serverAddress)
-        assertEquals(15400, bean.serverPort)
-        assertEquals("L4wCp8q6wXpO7HPVkJo8nPhQ9nRNT9K9", bean.password)
+        assertEquals("node.example.com", bean.serverAddress)
+        assertEquals(15300, bean.serverPort)
+        assertEquals("example-password-1", bean.password)
         assertEquals("10.9.0.2/24", bean.address)
         assertTrue(bean.obfs == true)
         assertEquals("tls", bean.obfsPrefix)
-        assertEquals("187.7.197.22", bean.name)
+        assertEquals("node.example.com", bean.name)
     }
 
     @Test
@@ -55,5 +55,10 @@ class TsubasaLinkTest {
         assertFalse(bean.obfs == true)
         assertEquals("", bean.via)
         assertEquals("10.9.0.2/24", bean.address)
+        // 服务端默认 gateway+streams+FEC 全开：导入的默认值也要对齐
+        assertTrue(bean.fec == true)
+        assertEquals(16, bean.fecGen)
+        assertEquals(4, bean.paths)
+        assertEquals(0.001, bean.fecTarget!!.toDouble(), 0.0000001)
     }
 }

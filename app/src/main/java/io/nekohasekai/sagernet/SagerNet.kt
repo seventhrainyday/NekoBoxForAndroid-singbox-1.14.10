@@ -97,6 +97,8 @@ class SagerNet : Application(),
                 }
 
                 updateNotificationChannels()
+
+                migrateTsubasaDefaults()
             }
         }
 
@@ -110,6 +112,32 @@ class SagerNet : Application(),
                     .penaltyLog()
                     .build()
             )
+        }
+    }
+
+    // 1.5.4: tsubasa 默认值对齐官方文档（FEC 两端都开、paths 4）。
+    // 旧版导入的节点在库里存的是旧默认值（fec=false, paths=1），一次性迁移。
+    private fun migrateTsubasaDefaults() {
+        if (DataStore.tsubasaDefaultsMigrated) return
+        try {
+            val entities = io.nekohasekai.sagernet.database.SagerDatabase.proxyDao.getAll()
+            var changed = 0
+            for (entity in entities) {
+                if (entity.type != io.nekohasekai.sagernet.database.ProxyEntity.TYPE_TSUBASA) continue
+                val bean = entity.tsubasaBean ?: continue
+                var dirty = false
+                if (bean.fec == false) { bean.fec = true; dirty = true }
+                if (bean.paths == 1) { bean.paths = 4; dirty = true }
+                if (dirty) {
+                    entity.tsubasaBean = bean
+                    io.nekohasekai.sagernet.database.SagerDatabase.proxyDao.updateProxy(entity)
+                    changed++
+                }
+            }
+            DataStore.tsubasaDefaultsMigrated = true
+            if (changed > 0) Logs.i("tsubasa defaults migrated: $changed profiles -> fec=true, paths=4")
+        } catch (t: Throwable) {
+            Logs.w(t)
         }
     }
 

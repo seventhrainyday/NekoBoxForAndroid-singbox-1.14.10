@@ -24,7 +24,15 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
     //  libbox interface
 
     override fun autoDetectInterfaceControl(fd: Int) {
-        DataStore.vpnService?.protect(fd)
+        val vpn = DataStore.vpnService
+        if (vpn == null) {
+            Logs.w("autoDetectInterfaceControl: no VpnService, fd=$fd NOT protected")
+            return
+        }
+        val ok = vpn.protect(fd)
+        if (!ok) {
+            Logs.w("autoDetectInterfaceControl: VpnService.protect(fd=$fd) returned false")
+        }
     }
 
     override fun openTun(singTunOptionsJson: String, tunPlatformOptionsJson: String): Long {

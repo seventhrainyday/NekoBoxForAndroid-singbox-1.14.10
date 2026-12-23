@@ -6032,10 +6032,10 @@ index 000000000..ed529eb28
 +}
 diff --git a/protocol/tsubasa/endpoint.go b/protocol/tsubasa/endpoint.go
 new file mode 100644
-index 000000000..e04838d31
+index 000000000..7bb1ae4bf
 --- /dev/null
 +++ b/protocol/tsubasa/endpoint.go
-@@ -0,0 +1,382 @@
+@@ -0,0 +1,473 @@
 +package tsubasa
 +
 +import (
@@ -6044,8 +6044,10 @@ index 000000000..e04838d31
 +	"errors"
 +	"net"
 +	"net/netip"
++	stdlog "log"
 +	"strings"
 +	"sync"
++	"sync/atomic"
 +	"syscall"
 +	"time"
 +
@@ -6077,6 +6079,16 @@ index 000000000..e04838d31
 +	logger  log.ContextLogger
 +	options option.TsubasaEndpointOptions
 +
++	// resolved at NewEndpoint from the box context (same place the WireGuard
++	// endpoint gets its dialer options: the Start-stage scope context does not
++	// reliably carry the network manager).
++	controlFunc   func(network, address string, c syscall.RawConn) error
++	controlSource string
++	autoDetect    bool
++
++	relayLog      *relayLogWriter
++	protectLogged atomic.Bool
++
 +	originator *netstack.Originator
 +	app        *originatorApp
 +
@@ -6102,19 +6114,71 @@ index 000000000..e04838d31
 +	if _, err := netip.ParsePrefix(options.Address); err != nil {
 +		return nil, E.Cause(err, "parse address")
 +	}
-+	return &Endpoint{
-+		Adapter: endpoint.NewAdapter(C.TypeTsubasa, tag, []string{N.NetworkTCP, N.NetworkUDP, N.NetworkICMP}, nil),
-+		ctx:     ctx,
-+		logger:  logger,
-+		options: options,
-+	}, nil
++	ep := &Endpoint{
++		Adapter:  endpoint.NewAdapter(C.TypeTsubasa, tag, []string{N.NetworkTCP, N.NetworkUDP, N.NetworkICMP}, nil),
++		ctx:      ctx,
++		logger:   logger,
++		options:  options,
++		relayLog: &relayLogWriter{logger: logger},
++	}
++	ep.controlFunc, ep.controlSource, ep.autoDetect = resolveInterfaceControl(ctx)
++	logger.Info("tsubasa: interface control: ", ep.controlSource, ", autoDetect=", ep.autoDetect, ", nil=", ep.controlFunc == nil)
++	return ep, nil
++}
++
++// resolveInterfaceControl picks the same mechanism sing-box's own dialers use:
++// on Android libcore, AutoDetectInterfaceControl -> VpnService.protect(fd).
++func resolveInterfaceControl(ctx context.Context) (func(network, address string, c syscall.RawConn) error, string, bool) {
++	networkManager := service.FromContext[adapter.NetworkManager](ctx)
++	if networkManager == nil {
++		return nil, "no NetworkManager in context", false
++	}
++	autoDetect := networkManager.AutoDetectInterface()
++	if !autoDetect {
++		return nil, "auto_detect_interface=false", false
++	}
++	if platformInterface := service.FromContext[adapter.PlatformInterface](ctx); platformInterface != nil && platformInterface.UsePlatformNetworkInterfaces() {
++		if f := networkManager.ProtectFunc(); f != nil {
++			return f, "ProtectFunc (platform network interfaces)", autoDetect
++		}
++	}
++	if f := networkManager.AutoDetectInterfaceFunc(); f != nil {
++		return f, "AutoDetectInterfaceFunc", autoDetect
++	}
++	if f := networkManager.ProtectFunc(); f != nil {
++		return f, "ProtectFunc (fallback)", autoDetect
++	}
++	return nil, "no control func available", autoDetect
++}
++
++// relayLogWriter bridges tsubasa's *log.Logger to the sing-box logger and
++// remembers the last line so waitReady can report why the handshake is stuck.
++type relayLogWriter struct {
++	logger log.ContextLogger
++	last   atomic.Value // string
++}
++
++func (w *relayLogWriter) Write(p []byte) (int, error) {
++	msg := strings.TrimRight(string(p), "\n")
++	w.last.Store(msg)
++	w.logger.Debug("tsubasa-relay: ", msg)
++	return len(p), nil
++}
++
++func (w *relayLogWriter) lastMessage() string {
++	if v, _ := w.last.Load().(string); v != "" {
++		return v
++	}
++	return ""
 +}
 +
 +func (e *Endpoint) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 +	switch stage {
 +	case adapter.StartStateInitialize:
 +		scope.Add(e.Close)
-+	case adapter.StartStateStart:
++	case adapter.StartStatePostStart:
++		// Like the WireGuard endpoint: dial only once everything (the TUN
++		// inbound included) is up, so VpnService.protect is in effect.
 +		e.ctx = scope.Context()
 +		return e.startTunnel()
 +	}
@@ -6207,19 +6271,33 @@ index 000000000..e04838d31
 +		keepalive = time.Duration(e.options.Keepalive) * time.Second
 +	}
 +
++	relayConfig.Logger = stdlog.New(e.relayLog, "", 0)
++	e.logger.Info("tsubasa: starting: server=", e.options.Server,
++		" transport=", e.options.Transport,
++		" fec=", e.options.FEC, " fecGen=", e.options.FECGen, " fecMin=", e.options.FECMin, " fecTarget=", e.options.FECTarget,
++		" obfs=", e.options.Obfs, " obfsPrefix=", e.options.ObfsPrefix,
++		" look=", e.options.Look, " paths=", e.options.Paths, " mtu=", mtu,
++		" address=", e.options.Address, " dns=", dnsAddr,
++		" passwordLen=", len(e.options.Password))
++	e.logger.Info("tsubasa: control func: ", e.controlSource, " (nil=", e.controlFunc == nil, ")")
++
 +	// tsubasa 自己开的 socket（每条 path 一个 UDP socket，或 TCP/TLS 流）必须
 +	// 走 sing-box 的 platform 机制（Android 上就是 VpnService.protect），
 +	// 否则在 TUN 下握手包会被自己的 TUN 抓回去，成环。
-+	var controlFunc func(network, address string, c syscall.RawConn) error
-+	if networkManager := service.FromContext[adapter.NetworkManager](e.ctx); networkManager != nil && networkManager.AutoDetectInterface() {
-+		if platformInterface := service.FromContext[adapter.PlatformInterface](e.ctx); platformInterface != nil && platformInterface.UsePlatformNetworkInterfaces() {
-+			controlFunc = networkManager.ProtectFunc()
-+		} else {
-+			controlFunc = networkManager.AutoDetectInterfaceFunc()
++	// controlFunc 在 NewEndpoint 时就从 box ctx 取好（Start 的 scope ctx 不稳）。
++	controlFunc := e.controlFunc
++	if controlFunc == nil {
++		e.logger.Warn("tsubasa: no interface control func (", e.controlSource, "); sockets will NOT be protected")
++	} else {
++		relayConfig.Control = func(network, address string, c syscall.RawConn) error {
++			err := controlFunc(network, address, c)
++			if err != nil {
++				e.logger.Warn("tsubasa: socket control (protect) failed for ", network, " ", address, ": ", err)
++			} else if e.protectLogged.CompareAndSwap(false, true) {
++				e.logger.Info("tsubasa: socket control (protect) OK, first for ", network, " ", address)
++			}
++			return err
 +		}
-+	}
-+	if controlFunc != nil {
-+		relayConfig.Control = controlFunc
 +	}
 +
 +	switch e.options.Transport {
@@ -6256,9 +6334,20 @@ index 000000000..e04838d31
 +			return
 +		}
 +		e.readyOnce.Do(func() { close(e.ready) })
-+		e.logger.Info("tsubasa tunnel to ", e.options.Server, " is up")
++		if e.udpClient != nil {
++			e.logger.Info("tsubasa tunnel to ", e.options.Server, " is up (streams=", e.udpClient.StreamsAvailable(), ", datagrams=", e.udpClient.DatagramsAvailable(), ")")
++		} else {
++			e.logger.Info("tsubasa tunnel to ", e.options.Server, " is up")
++		}
 +	}()
 +	return nil
++}
++
++func (e *Endpoint) notReadyError(cause error) error {
++	if last := e.relayLog.lastMessage(); last != "" {
++		return E.New("tsubasa: tunnel not ready; last handshake: ", last)
++	}
++	return E.New("tsubasa: tunnel not ready")
 +}
 +
 +func (e *Endpoint) waitReady(ctx context.Context) error {
@@ -6266,20 +6355,20 @@ index 000000000..e04838d31
 +	case <-e.ready:
 +		return nil
 +	case <-ctx.Done():
-+		return ctx.Err()
++		return e.notReadyError(ctx.Err())
 +	case <-e.ctx.Done():
-+		return e.ctx.Err()
++		return e.notReadyError(e.ctx.Err())
 +	default:
 +	}
 +	select {
 +	case <-e.ready:
 +		return nil
 +	case <-ctx.Done():
-+		return ctx.Err()
++		return e.notReadyError(ctx.Err())
 +	case <-e.ctx.Done():
-+		return e.ctx.Err()
++		return e.notReadyError(e.ctx.Err())
 +	case <-time.After(15 * time.Second):
-+		return E.New("tsubasa: tunnel not ready")
++		return e.notReadyError(E.New("15s timeout"))
 +	}
 +}
 +
@@ -6291,6 +6380,7 @@ index 000000000..e04838d31
 +		network = N.NetworkTCP
 +	}
 +	if err := e.waitReady(ctx); err != nil {
++		e.logger.Warn("tsubasa: dial ", network, " ", destination, " failed: tunnel not ready: ", err)
 +		return nil, err
 +	}
 +	if strings.HasPrefix(network, "tcp") {
@@ -6320,6 +6410,7 @@ index 000000000..e04838d31
 +
 +func (e *Endpoint) ListenPacket(ctx context.Context, destination M.Socksaddr) (net.PacketConn, error) {
 +	if err := e.waitReady(ctx); err != nil {
++		e.logger.Warn("tsubasa: listen packet ", destination, " failed: tunnel not ready: ", err)
 +		return nil, err
 +	}
 +	if e.udpClient != nil && e.udpClient.DatagramsAvailable() {

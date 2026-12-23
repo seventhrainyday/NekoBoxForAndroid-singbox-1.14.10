@@ -3,6 +3,33 @@
 本仓库是 [behindflower/NekoBoxForAndroid](https://github.com/behindflower/NekoBoxForAndroid) 的修改版：
 libcore 换成官方 sing-box **v1.14.10**，并新增 **tsubasa** 协议支持。
 
+## v1.5.6-mod-01
+
+### tsubasa：Android 上握手建立失败 → 加诊断 + 修正默认值 + 端到端验证
+
+**诊断（此前 Logger=nil，错误全被吞）**
+- `relay.Config.Logger` 接到 sing-box logger（每行带 `tsubasa-relay:` 前缀）：握手重试、session 建立,
+  streams 是否可用都进 App 日志；`waitReady` 超时/取消的错误会带上**最后一条握手失败原因**
+  （如 `connection refused (retrying)` / `i/o timeout (retrying)`），URL 测试失败也有可读原因。
+- startTunnel 打 `interface control: xxx (nil=…)`、`starting: server= transport= fec= fecGen= obfs= paths= mtu= passwordLen=`（密码只打长度）。
+- `tsubasa: socket control (protect) OK …` / `… (protect) failed` 日志，确认 protect 是否生效。
+
+**Android 握手路径**
+- 握手从 `StartStateStart` 推迟到 `StartStatePostStart`（与 WireGuard endpoint 一致，TUN 入站先起）。
+- controlFunc 在 `NewEndpoint` 时从 box ctx 解析并保存（Start 的 scope ctx 不稳）。
+- `NativeInterface.autoDetectInterfaceControl` 记录 `vpnService==null` 和 `protect(fd)==false`；
+  Go 侧 `sendFdToProtect`/`VpnService.protect` 失败也会打日志。
+
+**默认值对齐官方文档**
+- bean 默认 `fec=true`、`paths=4`（`fec_gen=16`、`fec_target=0.001` 不变）；旧数据库里的 tsubasa 节点做一次性迁移
+  （`tsubasaDefaultsMigrated`，fec=false / paths=1 的自动改）。
+- **FEC 两端不一致实测结论**：握手**仍然成功**、数据也照通（stream 正常），只是没有对端补包、等于没有纠错。
+  即：「不一致 ≠ 连不上」，但按官方要求两端都开才能起到 FEC 的作用。
+
+**验收环境说明**：redroid 容器原来内核没加载 tun 模块（`VpnJni: Cannot allocate TUN`），
+需 `insmod tun.ko` + `mknod /dev/tun c 10 200`；redroid 的 adb 通道（docker 网桥私网地址）会被
+VPN 全局路由劫持，验收时开了「绕过局域网」（bypassLan → VpnService 只路由公网段）。
+
 ## v1.5.4-mod-01
 
 ### 修复：tsubasa / WireGuard 节点「显示连接成功但流量不走代理」

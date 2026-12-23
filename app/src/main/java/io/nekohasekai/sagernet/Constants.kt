@@ -9,6 +9,8 @@ object Key {
 
     const val PERSIST_ACROSS_REBOOT = "isAutoConnect"
 
+    const val TSUBASA_DEFAULTS_MIGRATED = "tsubasaDefaultsMigrated"
+
     const val CLEAR_CACHE = "clearCache"
     /**
      * Staged in-app update release name (e.g. 1.4.2-mod-07).
