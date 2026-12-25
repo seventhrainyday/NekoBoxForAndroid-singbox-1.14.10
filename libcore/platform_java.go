@@ -19,4 +19,7 @@ type BoxPlatformInterface interface {
 	PackageNameByUid(uid int32) (string, error)
 	UIDByPackageName(packageName string) (int32, error)
 	WIFIState() string
+	// 逗号分隔的 TUN 客户端地址（VpnService.PRIVATE_VLAN4_CLIENT / PRIVATE_VLAN6_CLIENT），
+	// 用于 route.isLocalSource()：sing-box 靠它判断源地址是不是 TUN 进来的。
+	MyInterfaceAddress() string
 }

@@ -8,6 +8,7 @@ import android.os.Build.VERSION_CODES
 import androidx.annotation.RequiresApi
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.bg.ServiceNotification
+import io.nekohasekai.sagernet.bg.VpnService
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.database.SagerDatabase
 import io.nekohasekai.sagernet.ktx.Logs
@@ -44,6 +45,11 @@ class NativeInterface : BoxPlatformInterface, NB4AInterface {
 
     override fun useProcFS(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+    }
+
+    // TUN 客户端地址（sing-box route.isLocalSource 用），从 VpnService 常量传入，避免硬编码漂移。
+    override fun myInterfaceAddress(): String {
+        return VpnService.PRIVATE_VLAN4_CLIENT + "," + VpnService.PRIVATE_VLAN6_CLIENT
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

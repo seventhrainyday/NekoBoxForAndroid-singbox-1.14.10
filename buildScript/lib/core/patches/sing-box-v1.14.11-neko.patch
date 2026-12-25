@@ -1,6 +1,6 @@
 diff --git a/boxapi/go_http.go b/boxapi/go_http.go
 new file mode 100644
-index 000000000..3cba5ebce
+index 0000000..3cba5eb
 --- /dev/null
 +++ b/boxapi/go_http.go
 @@ -0,0 +1,30 @@
@@ -36,7 +36,7 @@ index 000000000..3cba5ebce
 +}
 diff --git a/boxapi/go_net.go b/boxapi/go_net.go
 new file mode 100644
-index 000000000..5a7637d1d
+index 0000000..5a7637d
 --- /dev/null
 +++ b/boxapi/go_net.go
 @@ -0,0 +1,23 @@
@@ -65,7 +65,7 @@ index 000000000..5a7637d1d
 +}
 diff --git a/boxapi/v2ray_server.go b/boxapi/v2ray_server.go
 new file mode 100644
-index 000000000..a97e0af5c
+index 0000000..a97e0af
 --- /dev/null
 +++ b/boxapi/v2ray_server.go
 @@ -0,0 +1,32 @@
@@ -103,7 +103,7 @@ index 000000000..a97e0af5c
 +}
 diff --git a/boxapi/v2ray_stats_service.go b/boxapi/v2ray_stats_service.go
 new file mode 100644
-index 000000000..98a55d9b7
+index 0000000..98a55d9
 --- /dev/null
 +++ b/boxapi/v2ray_stats_service.go
 @@ -0,0 +1,198 @@
@@ -307,7 +307,7 @@ index 000000000..98a55d9b7
 +}
 diff --git a/common/congestion/congestion.go b/common/congestion/congestion.go
 new file mode 100644
-index 000000000..5b17872c8
+index 0000000..5b17872
 --- /dev/null
 +++ b/common/congestion/congestion.go
 @@ -0,0 +1,41 @@
@@ -354,7 +354,7 @@ index 000000000..5b17872c8
 +}
 diff --git a/common/conntrack/conn.go b/common/conntrack/conn.go
 new file mode 100644
-index 000000000..4773d6a82
+index 0000000..4773d6a
 --- /dev/null
 +++ b/common/conntrack/conn.go
 @@ -0,0 +1,54 @@
@@ -414,7 +414,7 @@ index 000000000..4773d6a82
 +}
 diff --git a/common/conntrack/killer.go b/common/conntrack/killer.go
 new file mode 100644
-index 000000000..e0a71e5cb
+index 0000000..e0a71e5
 --- /dev/null
 +++ b/common/conntrack/killer.go
 @@ -0,0 +1,35 @@
@@ -455,7 +455,7 @@ index 000000000..e0a71e5cb
 +}
 diff --git a/common/conntrack/packet_conn.go b/common/conntrack/packet_conn.go
 new file mode 100644
-index 000000000..c7274637e
+index 0000000..c727463
 --- /dev/null
 +++ b/common/conntrack/packet_conn.go
 @@ -0,0 +1,55 @@
@@ -516,7 +516,7 @@ index 000000000..c7274637e
 +}
 diff --git a/common/conntrack/track.go b/common/conntrack/track.go
 new file mode 100644
-index 000000000..2c3e328b3
+index 0000000..2c3e328
 --- /dev/null
 +++ b/common/conntrack/track.go
 @@ -0,0 +1,47 @@
@@ -569,7 +569,7 @@ index 000000000..2c3e328b3
 +}
 diff --git a/common/conntrack/track_disable.go b/common/conntrack/track_disable.go
 new file mode 100644
-index 000000000..174d8b6eb
+index 0000000..174d8b6
 --- /dev/null
 +++ b/common/conntrack/track_disable.go
 @@ -0,0 +1,5 @@
@@ -580,7 +580,7 @@ index 000000000..174d8b6eb
 +const Enabled = false
 diff --git a/common/conntrack/track_enable.go b/common/conntrack/track_enable.go
 new file mode 100644
-index 000000000..a4bf9986a
+index 0000000..a4bf998
 --- /dev/null
 +++ b/common/conntrack/track_enable.go
 @@ -0,0 +1,5 @@
@@ -591,7 +591,7 @@ index 000000000..a4bf9986a
 +const Enabled = true
 diff --git a/common/kmutex/mutex.go b/common/kmutex/mutex.go
 new file mode 100644
-index 000000000..6e2e4ec73
+index 0000000..6e2e4ec
 --- /dev/null
 +++ b/common/kmutex/mutex.go
 @@ -0,0 +1,54 @@
@@ -651,7 +651,7 @@ index 000000000..6e2e4ec73
 +}
 diff --git a/common/kmutex/mutex_test.go b/common/kmutex/mutex_test.go
 new file mode 100644
-index 000000000..6648442bb
+index 0000000..6648442
 --- /dev/null
 +++ b/common/kmutex/mutex_test.go
 @@ -0,0 +1,96 @@
@@ -753,7 +753,7 @@ index 000000000..6648442bb
 +}
 diff --git a/common/vision/hook.go b/common/vision/hook.go
 new file mode 100644
-index 000000000..8a63cb7f2
+index 0000000..8a63cb7
 --- /dev/null
 +++ b/common/vision/hook.go
 @@ -0,0 +1,25 @@
@@ -784,7 +784,7 @@ index 000000000..8a63cb7f2
 +}
 diff --git a/common/xray/buf/buffer.go b/common/xray/buf/buffer.go
 new file mode 100644
-index 000000000..38bbc9c42
+index 0000000..38bbc9c
 --- /dev/null
 +++ b/common/xray/buf/buffer.go
 @@ -0,0 +1,348 @@
@@ -1138,7 +1138,7 @@ index 000000000..38bbc9c42
 +}
 diff --git a/common/xray/buf/copy.go b/common/xray/buf/copy.go
 new file mode 100644
-index 000000000..efab0e175
+index 0000000..efab0e1
 --- /dev/null
 +++ b/common/xray/buf/copy.go
 @@ -0,0 +1,124 @@
@@ -1268,7 +1268,7 @@ index 000000000..efab0e175
 +}
 diff --git a/common/xray/buf/io.go b/common/xray/buf/io.go
 new file mode 100644
-index 000000000..5b7826e0d
+index 0000000..5b7826e
 --- /dev/null
 +++ b/common/xray/buf/io.go
 @@ -0,0 +1,127 @@
@@ -1401,7 +1401,7 @@ index 000000000..5b7826e0d
 +}
 diff --git a/common/xray/buf/multi_buffer.go b/common/xray/buf/multi_buffer.go
 new file mode 100644
-index 000000000..8fe09c81c
+index 0000000..8fe09c8
 --- /dev/null
 +++ b/common/xray/buf/multi_buffer.go
 @@ -0,0 +1,310 @@
@@ -1717,7 +1717,7 @@ index 000000000..8fe09c81c
 +}
 diff --git a/common/xray/buf/override.go b/common/xray/buf/override.go
 new file mode 100644
-index 000000000..2032854f6
+index 0000000..2032854
 --- /dev/null
 +++ b/common/xray/buf/override.go
 @@ -0,0 +1,38 @@
@@ -1761,7 +1761,7 @@ index 000000000..2032854f6
 +}
 diff --git a/common/xray/buf/reader.go b/common/xray/buf/reader.go
 new file mode 100644
-index 000000000..17b2e4919
+index 0000000..17b2e49
 --- /dev/null
 +++ b/common/xray/buf/reader.go
 @@ -0,0 +1,175 @@
@@ -1942,7 +1942,7 @@ index 000000000..17b2e4919
 +}
 diff --git a/common/xray/buf/writer.go b/common/xray/buf/writer.go
 new file mode 100644
-index 000000000..c76316c57
+index 0000000..c76316c
 --- /dev/null
 +++ b/common/xray/buf/writer.go
 @@ -0,0 +1,284 @@
@@ -2232,7 +2232,7 @@ index 000000000..c76316c57
 +)
 diff --git a/common/xray/bytespool/pool.go b/common/xray/bytespool/pool.go
 new file mode 100644
-index 000000000..6f632d524
+index 0000000..6f632d5
 --- /dev/null
 +++ b/common/xray/bytespool/pool.go
 @@ -0,0 +1,72 @@
@@ -2310,7 +2310,7 @@ index 000000000..6f632d524
 +}
 diff --git a/common/xray/common.go b/common/xray/common.go
 new file mode 100644
-index 000000000..266f57ef9
+index 0000000..266f57e
 --- /dev/null
 +++ b/common/xray/common.go
 @@ -0,0 +1,32 @@
@@ -2348,7 +2348,7 @@ index 000000000..266f57ef9
 +}
 diff --git a/common/xray/cpuid/cpuid.go b/common/xray/cpuid/cpuid.go
 new file mode 100644
-index 000000000..60938fe3f
+index 0000000..60938fe
 --- /dev/null
 +++ b/common/xray/cpuid/cpuid.go
 @@ -0,0 +1,18 @@
@@ -2372,7 +2372,7 @@ index 000000000..60938fe3f
 +)
 diff --git a/common/xray/crypto/crypto.go b/common/xray/crypto/crypto.go
 new file mode 100644
-index 000000000..4356d4125
+index 0000000..4356d41
 --- /dev/null
 +++ b/common/xray/crypto/crypto.go
 @@ -0,0 +1,17 @@
@@ -2395,7 +2395,7 @@ index 000000000..4356d4125
 +}
 diff --git a/common/xray/errors/errors.go b/common/xray/errors/errors.go
 new file mode 100644
-index 000000000..54af7cbe1
+index 0000000..54af7cb
 --- /dev/null
 +++ b/common/xray/errors/errors.go
 @@ -0,0 +1,25 @@
@@ -2426,7 +2426,7 @@ index 000000000..54af7cbe1
 +}
 diff --git a/common/xray/interfaces.go b/common/xray/interfaces.go
 new file mode 100644
-index 000000000..428c3388f
+index 0000000..428c338
 --- /dev/null
 +++ b/common/xray/interfaces.go
 @@ -0,0 +1,52 @@
@@ -2484,7 +2484,7 @@ index 000000000..428c3388f
 +}
 diff --git a/common/xray/json/badoption/range.go b/common/xray/json/badoption/range.go
 new file mode 100644
-index 000000000..28ed0896c
+index 0000000..28ed089
 --- /dev/null
 +++ b/common/xray/json/badoption/range.go
 @@ -0,0 +1,83 @@
@@ -2573,7 +2573,7 @@ index 000000000..28ed0896c
 +}
 diff --git a/common/xray/net/address.go b/common/xray/net/address.go
 new file mode 100644
-index 000000000..7a99c8adc
+index 0000000..7a99c8a
 --- /dev/null
 +++ b/common/xray/net/address.go
 @@ -0,0 +1,181 @@
@@ -2760,7 +2760,7 @@ index 000000000..7a99c8adc
 +}
 diff --git a/common/xray/net/destination.go b/common/xray/net/destination.go
 new file mode 100644
-index 000000000..561c7726b
+index 0000000..561c772
 --- /dev/null
 +++ b/common/xray/net/destination.go
 @@ -0,0 +1,146 @@
@@ -2912,7 +2912,7 @@ index 000000000..561c7726b
 +}
 diff --git a/common/xray/net/net.go b/common/xray/net/net.go
 new file mode 100644
-index 000000000..9bc049d98
+index 0000000..9bc049d
 --- /dev/null
 +++ b/common/xray/net/net.go
 @@ -0,0 +1,13 @@
@@ -2931,7 +2931,7 @@ index 000000000..9bc049d98
 +const ChromeH2KeepAlivePeriod = 45 * time.Second
 diff --git a/common/xray/net/network.go b/common/xray/net/network.go
 new file mode 100644
-index 000000000..356d7fdab
+index 0000000..356d7fd
 --- /dev/null
 +++ b/common/xray/net/network.go
 @@ -0,0 +1,33 @@
@@ -2970,7 +2970,7 @@ index 000000000..356d7fdab
 +}
 diff --git a/common/xray/net/port.go b/common/xray/net/port.go
 new file mode 100644
-index 000000000..6d42c40b6
+index 0000000..6d42c40
 --- /dev/null
 +++ b/common/xray/net/port.go
 @@ -0,0 +1,55 @@
@@ -3031,7 +3031,7 @@ index 000000000..6d42c40b6
 +}
 diff --git a/common/xray/net/system.go b/common/xray/net/system.go
 new file mode 100644
-index 000000000..7e1c4b01a
+index 0000000..7e1c4b0
 --- /dev/null
 +++ b/common/xray/net/system.go
 @@ -0,0 +1,84 @@
@@ -3121,7 +3121,7 @@ index 000000000..7e1c4b01a
 +type Resolver = net.Resolver
 diff --git a/common/xray/pipe/impl.go b/common/xray/pipe/impl.go
 new file mode 100644
-index 000000000..7b2a97a80
+index 0000000..7b2a97a
 --- /dev/null
 +++ b/common/xray/pipe/impl.go
 @@ -0,0 +1,209 @@
@@ -3336,7 +3336,7 @@ index 000000000..7b2a97a80
 +}
 diff --git a/common/xray/pipe/pipe.go b/common/xray/pipe/pipe.go
 new file mode 100644
-index 000000000..06f949faf
+index 0000000..06f949f
 --- /dev/null
 +++ b/common/xray/pipe/pipe.go
 @@ -0,0 +1,53 @@
@@ -3395,7 +3395,7 @@ index 000000000..06f949faf
 +}
 diff --git a/common/xray/pipe/reader.go b/common/xray/pipe/reader.go
 new file mode 100644
-index 000000000..cafe444a4
+index 0000000..cafe444
 --- /dev/null
 +++ b/common/xray/pipe/reader.go
 @@ -0,0 +1,41 @@
@@ -3442,7 +3442,7 @@ index 000000000..cafe444a4
 +}
 diff --git a/common/xray/pipe/writer.go b/common/xray/pipe/writer.go
 new file mode 100644
-index 000000000..153126357
+index 0000000..1531263
 --- /dev/null
 +++ b/common/xray/pipe/writer.go
 @@ -0,0 +1,29 @@
@@ -3477,7 +3477,7 @@ index 000000000..153126357
 +}
 diff --git a/common/xray/serial/serial.go b/common/xray/serial/serial.go
 new file mode 100644
-index 000000000..9d8cb4caf
+index 0000000..9d8cb4c
 --- /dev/null
 +++ b/common/xray/serial/serial.go
 @@ -0,0 +1,29 @@
@@ -3512,7 +3512,7 @@ index 000000000..9d8cb4caf
 +}
 diff --git a/common/xray/serial/string.go b/common/xray/serial/string.go
 new file mode 100644
-index 000000000..8fdcd7f61
+index 0000000..8fdcd7f
 --- /dev/null
 +++ b/common/xray/serial/string.go
 @@ -0,0 +1,35 @@
@@ -3553,7 +3553,7 @@ index 000000000..8fdcd7f61
 +}
 diff --git a/common/xray/signal/done/done.go b/common/xray/signal/done/done.go
 new file mode 100644
-index 000000000..189a8cf37
+index 0000000..189a8cf
 --- /dev/null
 +++ b/common/xray/signal/done/done.go
 @@ -0,0 +1,49 @@
@@ -3608,7 +3608,7 @@ index 000000000..189a8cf37
 +}
 diff --git a/common/xray/signal/notifier.go b/common/xray/signal/notifier.go
 new file mode 100644
-index 000000000..19836e54f
+index 0000000..19836e5
 --- /dev/null
 +++ b/common/xray/signal/notifier.go
 @@ -0,0 +1,26 @@
@@ -3640,7 +3640,7 @@ index 000000000..19836e54f
 +}
 diff --git a/common/xray/signal/pubsub/pubsub.go b/common/xray/signal/pubsub/pubsub.go
 new file mode 100644
-index 000000000..6de453e85
+index 0000000..6de453e
 --- /dev/null
 +++ b/common/xray/signal/pubsub/pubsub.go
 @@ -0,0 +1,105 @@
@@ -3751,7 +3751,7 @@ index 000000000..6de453e85
 +}
 diff --git a/common/xray/signal/semaphore/semaphore.go b/common/xray/signal/semaphore/semaphore.go
 new file mode 100644
-index 000000000..8696b148b
+index 0000000..8696b14
 --- /dev/null
 +++ b/common/xray/signal/semaphore/semaphore.go
 @@ -0,0 +1,27 @@
@@ -3784,7 +3784,7 @@ index 000000000..8696b148b
 +}
 diff --git a/common/xray/signal/timer.go b/common/xray/signal/timer.go
 new file mode 100644
-index 000000000..52961bf56
+index 0000000..52961bf
 --- /dev/null
 +++ b/common/xray/signal/timer.go
 @@ -0,0 +1,85 @@
@@ -3875,7 +3875,7 @@ index 000000000..52961bf56
 +}
 diff --git a/common/xray/stat/connection.go b/common/xray/stat/connection.go
 new file mode 100644
-index 000000000..463db62d5
+index 0000000..463db62
 --- /dev/null
 +++ b/common/xray/stat/connection.go
 @@ -0,0 +1,34 @@
@@ -3915,7 +3915,7 @@ index 000000000..463db62d5
 +}
 diff --git a/common/xray/stats/stats.go b/common/xray/stats/stats.go
 new file mode 100644
-index 000000000..70bbd0269
+index 0000000..70bbd02
 --- /dev/null
 +++ b/common/xray/stats/stats.go
 @@ -0,0 +1,13 @@
@@ -3934,7 +3934,7 @@ index 000000000..70bbd0269
 +}
 diff --git a/common/xray/task/common.go b/common/xray/task/common.go
 new file mode 100644
-index 000000000..11078fb99
+index 0000000..11078fb
 --- /dev/null
 +++ b/common/xray/task/common.go
 @@ -0,0 +1,10 @@
@@ -3950,7 +3950,7 @@ index 000000000..11078fb99
 +}
 diff --git a/common/xray/task/periodic.go b/common/xray/task/periodic.go
 new file mode 100644
-index 000000000..6abe41ae0
+index 0000000..6abe41a
 --- /dev/null
 +++ b/common/xray/task/periodic.go
 @@ -0,0 +1,85 @@
@@ -4041,7 +4041,7 @@ index 000000000..6abe41ae0
 +}
 diff --git a/common/xray/task/task.go b/common/xray/task/task.go
 new file mode 100644
-index 000000000..a15383924
+index 0000000..a153839
 --- /dev/null
 +++ b/common/xray/task/task.go
 @@ -0,0 +1,64 @@
@@ -4111,7 +4111,7 @@ index 000000000..a15383924
 +}
 diff --git a/common/xray/utils/browser.go b/common/xray/utils/browser.go
 new file mode 100644
-index 000000000..944c5cddf
+index 0000000..944c5cd
 --- /dev/null
 +++ b/common/xray/utils/browser.go
 @@ -0,0 +1,290 @@
@@ -4407,7 +4407,7 @@ index 000000000..944c5cddf
 +}
 diff --git a/common/xray/utils/padding.go b/common/xray/utils/padding.go
 new file mode 100644
-index 000000000..fe95ba9a1
+index 0000000..fe95ba9
 --- /dev/null
 +++ b/common/xray/utils/padding.go
 @@ -0,0 +1,24 @@
@@ -4437,7 +4437,7 @@ index 000000000..fe95ba9a1
 +}
 diff --git a/common/xray/uuid/uuid.go b/common/xray/uuid/uuid.go
 new file mode 100644
-index 000000000..31c7b531a
+index 0000000..31c7b53
 --- /dev/null
 +++ b/common/xray/uuid/uuid.go
 @@ -0,0 +1,105 @@
@@ -4547,7 +4547,7 @@ index 000000000..31c7b531a
 +	return uuid, nil
 +}
 diff --git a/constant/proxy.go b/constant/proxy.go
-index d42e5d92b..96f063218 100644
+index d42e5d9..96f0632 100644
 --- a/constant/proxy.go
 +++ b/constant/proxy.go
 @@ -17,6 +17,7 @@ const (
@@ -4559,7 +4559,7 @@ index d42e5d92b..96f063218 100644
  	TypeTor                = "tor"
  	TypeSSH                = "ssh"
 diff --git a/constant/v2ray.go b/constant/v2ray.go
-index c3089a6cf..4e04f3c89 100644
+index c3089a6..4e04f3c 100644
 --- a/constant/v2ray.go
 +++ b/constant/v2ray.go
 @@ -6,4 +6,6 @@ const (
@@ -4570,16 +4570,16 @@ index c3089a6cf..4e04f3c89 100644
 +	V2RayTransportTypeKCP         = "kcp"
  )
 diff --git a/constant/version.go b/constant/version.go
-index 5a816a733..b3fe39822 100644
+index 5a816a7..badd99b 100644
 --- a/constant/version.go
 +++ b/constant/version.go
 @@ -1,3 +1,3 @@
  package constant
  
 -var Version = "unknown"
-+var Version = "1.14.10"
++var Version = "1.14.11"
 diff --git a/go.mod b/go.mod
-index 4e1d67e06..1638325ff 100644
+index 6caaa93..e640b50 100644
 --- a/go.mod
 +++ b/go.mod
 @@ -1,6 +1,6 @@
@@ -4753,7 +4753,7 @@ index 4e1d67e06..1638325ff 100644
  	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
  )
 diff --git a/go.sum b/go.sum
-index 4981abdcb..9578ed2bf 100644
+index ddc88d6..3bd9ae9 100644
 --- a/go.sum
 +++ b/go.sum
 @@ -9,11 +9,15 @@ filippo.io/edwards25519 v1.2.0 h1:crnVqOiS4jqYleHd9vaKZ+HKtHfllngJIiOpNpoJsjo=
@@ -5158,7 +5158,7 @@ index 4981abdcb..9578ed2bf 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/include/registry.go b/include/registry.go
-index 566af099e..a4535a403 100644
+index 566af09..a4535a4 100644
 --- a/include/registry.go
 +++ b/include/registry.go
 @@ -114,6 +114,7 @@ func EndpointRegistry() *endpoint.Registry {
@@ -5171,7 +5171,7 @@ index 566af099e..a4535a403 100644
  }
 diff --git a/include/tsubasa.go b/include/tsubasa.go
 new file mode 100644
-index 000000000..4a0e5a5df
+index 0000000..4a0e5a5
 --- /dev/null
 +++ b/include/tsubasa.go
 @@ -0,0 +1,10 @@
@@ -5187,7 +5187,7 @@ index 000000000..4a0e5a5df
 +}
 diff --git a/nekoutils/callback.go b/nekoutils/callback.go
 new file mode 100644
-index 000000000..97f561236
+index 0000000..97f5612
 --- /dev/null
 +++ b/nekoutils/callback.go
 @@ -0,0 +1,3 @@
@@ -5196,7 +5196,7 @@ index 000000000..97f561236
 +var Selector_OnProxySelected func(selectorTag string, tag string)
 diff --git a/nekoutils/srs.go b/nekoutils/srs.go
 new file mode 100644
-index 000000000..a86df58a7
+index 0000000..a86df58
 --- /dev/null
 +++ b/nekoutils/srs.go
 @@ -0,0 +1,7 @@
@@ -5209,7 +5209,7 @@ index 000000000..a86df58a7
 +var GetGeoSiteHeadlessRules func(name string) ([]option.HeadlessRule, error)
 diff --git a/option/tsubasa.go b/option/tsubasa.go
 new file mode 100644
-index 000000000..62c156e77
+index 0000000..62c156e
 --- /dev/null
 +++ b/option/tsubasa.go
 @@ -0,0 +1,28 @@
@@ -5242,7 +5242,7 @@ index 000000000..62c156e77
 +	Keepalive  int32  `json:"keepalive,omitempty"`
 +}
 diff --git a/option/v2ray_transport.go b/option/v2ray_transport.go
-index 8788151e0..0b38dfe5c 100644
+index 8788151..0b38dfe 100644
 --- a/option/v2ray_transport.go
 +++ b/option/v2ray_transport.go
 @@ -1,7 +1,12 @@
@@ -5796,7 +5796,7 @@ index 8788151e0..0b38dfe5c 100644
 +	return k.MaxSendingWindow
 +}
 diff --git a/option/vless.go b/option/vless.go
-index 1f13537dc..3d2ac728a 100644
+index 1f13537..3d2ac72 100644
 --- a/option/vless.go
 +++ b/option/vless.go
 @@ -17,9 +17,10 @@ type VLESSUser struct {
@@ -5814,7 +5814,7 @@ index 1f13537dc..3d2ac728a 100644
  	Multiplex      *OutboundMultiplexOptions `json:"multiplex,omitempty"`
  	Transport      *V2RayTransportOptions    `json:"transport,omitempty"`
 diff --git a/protocol/group/selector.go b/protocol/group/selector.go
-index 6bfd106f2..b6139af14 100644
+index 6bfd106..b6139af 100644
 --- a/protocol/group/selector.go
 +++ b/protocol/group/selector.go
 @@ -11,6 +11,7 @@ import (
@@ -5837,7 +5837,7 @@ index 6bfd106f2..b6139af14 100644
  
 diff --git a/protocol/shadowsocksr/outbound.go b/protocol/shadowsocksr/outbound.go
 new file mode 100644
-index 000000000..ed529eb28
+index 0000000..ed529eb
 --- /dev/null
 +++ b/protocol/shadowsocksr/outbound.go
 @@ -0,0 +1,189 @@
@@ -6032,7 +6032,7 @@ index 000000000..ed529eb28
 +}
 diff --git a/protocol/tsubasa/endpoint.go b/protocol/tsubasa/endpoint.go
 new file mode 100644
-index 000000000..7bb1ae4bf
+index 0000000..7bb1ae4
 --- /dev/null
 +++ b/protocol/tsubasa/endpoint.go
 @@ -0,0 +1,473 @@
@@ -6511,7 +6511,7 @@ index 000000000..7bb1ae4bf
 +func (a *originatorApp) Close() error { return nil }
 diff --git a/protocol/tsubasa/netstack/consts.go b/protocol/tsubasa/netstack/consts.go
 new file mode 100644
-index 000000000..16c6a265f
+index 0000000..16c6a26
 --- /dev/null
 +++ b/protocol/tsubasa/netstack/consts.go
 @@ -0,0 +1,15 @@
@@ -6532,7 +6532,7 @@ index 000000000..16c6a265f
 +func (e *stackError) Error() string { return "netstack: " + e.what + ": " + e.msg }
 diff --git a/protocol/tsubasa/netstack/mtu.go b/protocol/tsubasa/netstack/mtu.go
 new file mode 100644
-index 000000000..03bc9038b
+index 0000000..03bc903
 --- /dev/null
 +++ b/protocol/tsubasa/netstack/mtu.go
 @@ -0,0 +1,12 @@
@@ -6550,7 +6550,7 @@ index 000000000..03bc9038b
 +}
 diff --git a/protocol/tsubasa/netstack/originator.go b/protocol/tsubasa/netstack/originator.go
 new file mode 100644
-index 000000000..a82e56fe3
+index 0000000..a82e56f
 --- /dev/null
 +++ b/protocol/tsubasa/netstack/originator.go
 @@ -0,0 +1,224 @@
@@ -6780,7 +6780,7 @@ index 000000000..a82e56fe3
 +}
 diff --git a/protocol/vless/encryption/client.go b/protocol/vless/encryption/client.go
 new file mode 100644
-index 000000000..947b279e3
+index 0000000..947b279
 --- /dev/null
 +++ b/protocol/vless/encryption/client.go
 @@ -0,0 +1,214 @@
@@ -7000,7 +7000,7 @@ index 000000000..947b279e3
 +}
 diff --git a/protocol/vless/encryption/common.go b/protocol/vless/encryption/common.go
 new file mode 100644
-index 000000000..84e3818db
+index 0000000..84e3818
 --- /dev/null
 +++ b/protocol/vless/encryption/common.go
 @@ -0,0 +1,297 @@
@@ -7303,7 +7303,7 @@ index 000000000..84e3818db
 +}
 diff --git a/protocol/vless/encryption/server.go b/protocol/vless/encryption/server.go
 new file mode 100644
-index 000000000..6e25f166c
+index 0000000..6e25f16
 --- /dev/null
 +++ b/protocol/vless/encryption/server.go
 @@ -0,0 +1,336 @@
@@ -7645,7 +7645,7 @@ index 000000000..6e25f166c
 +}
 diff --git a/protocol/vless/encryption/xor.go b/protocol/vless/encryption/xor.go
 new file mode 100644
-index 000000000..ac7bd58de
+index 0000000..ac7bd58
 --- /dev/null
 +++ b/protocol/vless/encryption/xor.go
 @@ -0,0 +1,101 @@
@@ -7751,7 +7751,7 @@ index 000000000..ac7bd58de
 +	return true
 +}
 diff --git a/protocol/vless/outbound.go b/protocol/vless/outbound.go
-index b3cbaf056..4979ee572 100644
+index b3cbaf0..4979ee5 100644
 --- a/protocol/vless/outbound.go
 +++ b/protocol/vless/outbound.go
 @@ -2,7 +2,9 @@ package vless
@@ -7898,7 +7898,7 @@ index b3cbaf056..4979ee572 100644
 +	return cfg, nil
 +}
 diff --git a/route/rule/rule_set_local.go b/route/rule/rule_set_local.go
-index f0aeadbcc..f726b2d96 100644
+index f0aeadb..f726b2d 100644
 --- a/route/rule/rule_set_local.go
 +++ b/route/rule/rule_set_local.go
 @@ -10,6 +10,7 @@ import (
@@ -7939,7 +7939,7 @@ index f0aeadbcc..f726b2d96 100644
  		filePath, _ = filepath.Abs(filePath)
  		ruleSet.path = filePath
 diff --git a/transport/v2ray/transport.go b/transport/v2ray/transport.go
-index ab52f55e8..6afa64041 100644
+index ab52f55..6afa640 100644
 --- a/transport/v2ray/transport.go
 +++ b/transport/v2ray/transport.go
 @@ -9,7 +9,9 @@ import (
@@ -7976,7 +7976,7 @@ index ab52f55e8..6afa64041 100644
  	}
 diff --git a/transport/v2raykcp/config.go b/transport/v2raykcp/config.go
 new file mode 100644
-index 000000000..987405172
+index 0000000..9874051
 --- /dev/null
 +++ b/transport/v2raykcp/config.go
 @@ -0,0 +1,146 @@
@@ -8128,7 +8128,7 @@ index 000000000..987405172
 +}
 diff --git a/transport/v2raykcp/connection.go b/transport/v2raykcp/connection.go
 new file mode 100644
-index 000000000..9bb112ce5
+index 0000000..9bb112c
 --- /dev/null
 +++ b/transport/v2raykcp/connection.go
 @@ -0,0 +1,566 @@
@@ -8700,7 +8700,7 @@ index 000000000..9bb112ce5
 +}
 diff --git a/transport/v2raykcp/crypt.go b/transport/v2raykcp/crypt.go
 new file mode 100644
-index 000000000..015d1126b
+index 0000000..015d112
 --- /dev/null
 +++ b/transport/v2raykcp/crypt.go
 @@ -0,0 +1,109 @@
@@ -8815,7 +8815,7 @@ index 000000000..015d1126b
 +}
 diff --git a/transport/v2raykcp/dialer.go b/transport/v2raykcp/dialer.go
 new file mode 100644
-index 000000000..34c54949a
+index 0000000..34c5494
 --- /dev/null
 +++ b/transport/v2raykcp/dialer.go
 @@ -0,0 +1,231 @@
@@ -9052,7 +9052,7 @@ index 000000000..34c54949a
 +}
 diff --git a/transport/v2raykcp/errors.go b/transport/v2raykcp/errors.go
 new file mode 100644
-index 000000000..4f46a4f77
+index 0000000..4f46a4f
 --- /dev/null
 +++ b/transport/v2raykcp/errors.go
 @@ -0,0 +1,29 @@
@@ -9087,7 +9087,7 @@ index 000000000..4f46a4f77
 +}
 diff --git a/transport/v2raykcp/header.go b/transport/v2raykcp/header.go
 new file mode 100644
-index 000000000..4ac8b153f
+index 0000000..4ac8b15
 --- /dev/null
 +++ b/transport/v2raykcp/header.go
 @@ -0,0 +1,203 @@
@@ -9296,7 +9296,7 @@ index 000000000..4ac8b153f
 +
 diff --git a/transport/v2raykcp/listener.go b/transport/v2raykcp/listener.go
 new file mode 100644
-index 000000000..3bfb32ca4
+index 0000000..3bfb32c
 --- /dev/null
 +++ b/transport/v2raykcp/listener.go
 @@ -0,0 +1,227 @@
@@ -9529,7 +9529,7 @@ index 000000000..3bfb32ca4
 +}
 diff --git a/transport/v2raykcp/multi_buffer.go b/transport/v2raykcp/multi_buffer.go
 new file mode 100644
-index 000000000..3af4c58e3
+index 0000000..3af4c58
 --- /dev/null
 +++ b/transport/v2raykcp/multi_buffer.go
 @@ -0,0 +1,53 @@
@@ -9588,7 +9588,7 @@ index 000000000..3af4c58e3
 +
 diff --git a/transport/v2raykcp/output.go b/transport/v2raykcp/output.go
 new file mode 100644
-index 000000000..b4469bc00
+index 0000000..b4469bc
 --- /dev/null
 +++ b/transport/v2raykcp/output.go
 @@ -0,0 +1,36 @@
@@ -9630,7 +9630,7 @@ index 000000000..b4469bc00
 +}
 diff --git a/transport/v2raykcp/receiving.go b/transport/v2raykcp/receiving.go
 new file mode 100644
-index 000000000..843ab08b9
+index 0000000..843ab08
 --- /dev/null
 +++ b/transport/v2raykcp/receiving.go
 @@ -0,0 +1,257 @@
@@ -9893,7 +9893,7 @@ index 000000000..843ab08b9
 +}
 diff --git a/transport/v2raykcp/segment.go b/transport/v2raykcp/segment.go
 new file mode 100644
-index 000000000..5b3cf78ba
+index 0000000..5b3cf78
 --- /dev/null
 +++ b/transport/v2raykcp/segment.go
 @@ -0,0 +1,321 @@
@@ -10220,7 +10220,7 @@ index 000000000..5b3cf78ba
 +}
 diff --git a/transport/v2raykcp/sending.go b/transport/v2raykcp/sending.go
 new file mode 100644
-index 000000000..5d55680a8
+index 0000000..5d55680
 --- /dev/null
 +++ b/transport/v2raykcp/sending.go
 @@ -0,0 +1,363 @@
@@ -10589,7 +10589,7 @@ index 000000000..5d55680a8
 +}
 diff --git a/transport/v2raykcp/updater.go b/transport/v2raykcp/updater.go
 new file mode 100644
-index 000000000..af9455fc5
+index 0000000..af9455f
 --- /dev/null
 +++ b/transport/v2raykcp/updater.go
 @@ -0,0 +1,58 @@
@@ -10653,7 +10653,7 @@ index 000000000..af9455fc5
 +}
 diff --git a/transport/v2rayxhttp/client.go b/transport/v2rayxhttp/client.go
 new file mode 100644
-index 000000000..f6969db89
+index 0000000..f6969db
 --- /dev/null
 +++ b/transport/v2rayxhttp/client.go
 @@ -0,0 +1,516 @@
@@ -11175,7 +11175,7 @@ index 000000000..f6969db89
 +}
 diff --git a/transport/v2rayxhttp/conn.go b/transport/v2rayxhttp/conn.go
 new file mode 100644
-index 000000000..f8ac0b5d9
+index 0000000..f8ac0b5
 --- /dev/null
 +++ b/transport/v2rayxhttp/conn.go
 @@ -0,0 +1,108 @@
@@ -11289,7 +11289,7 @@ index 000000000..f8ac0b5d9
 +}
 diff --git a/transport/v2rayxhttp/dialer.go b/transport/v2rayxhttp/dialer.go
 new file mode 100644
-index 000000000..fd21aa280
+index 0000000..fd21aa2
 --- /dev/null
 +++ b/transport/v2rayxhttp/dialer.go
 @@ -0,0 +1,328 @@
@@ -11623,7 +11623,7 @@ index 000000000..fd21aa280
 +}
 diff --git a/transport/v2rayxhttp/http.go b/transport/v2rayxhttp/http.go
 new file mode 100644
-index 000000000..03a47da71
+index 0000000..03a47da
 --- /dev/null
 +++ b/transport/v2rayxhttp/http.go
 @@ -0,0 +1,41 @@
@@ -11670,7 +11670,7 @@ index 000000000..03a47da71
 +}
 diff --git a/transport/v2rayxhttp/mux.go b/transport/v2rayxhttp/mux.go
 new file mode 100644
-index 000000000..8f4cf05c9
+index 0000000..8f4cf05
 --- /dev/null
 +++ b/transport/v2rayxhttp/mux.go
 @@ -0,0 +1,146 @@
@@ -11822,7 +11822,7 @@ index 000000000..8f4cf05c9
 +}
 diff --git a/transport/v2rayxhttp/server.go b/transport/v2rayxhttp/server.go
 new file mode 100644
-index 000000000..d572e8dc6
+index 0000000..d572e8d
 --- /dev/null
 +++ b/transport/v2rayxhttp/server.go
 @@ -0,0 +1,517 @@
@@ -12345,7 +12345,7 @@ index 000000000..d572e8dc6
 +}
 diff --git a/transport/v2rayxhttp/upload_queue.go b/transport/v2rayxhttp/upload_queue.go
 new file mode 100644
-index 000000000..da0b2f3ca
+index 0000000..da0b2f3
 --- /dev/null
 +++ b/transport/v2rayxhttp/upload_queue.go
 @@ -0,0 +1,183 @@
@@ -12534,7 +12534,7 @@ index 000000000..da0b2f3ca
 +}
 diff --git a/transport/v2rayxhttp/utils.go b/transport/v2rayxhttp/utils.go
 new file mode 100644
-index 000000000..6a21122e8
+index 0000000..6a21122
 --- /dev/null
 +++ b/transport/v2rayxhttp/utils.go
 @@ -0,0 +1,183 @@
@@ -12723,7 +12723,7 @@ index 000000000..6a21122e8
 +}
 diff --git a/transport/v2rayxhttp/writer.go b/transport/v2rayxhttp/writer.go
 new file mode 100644
-index 000000000..6f4ce71c9
+index 0000000..6f4ce71
 --- /dev/null
 +++ b/transport/v2rayxhttp/writer.go
 @@ -0,0 +1,39 @@
@@ -12768,7 +12768,7 @@ index 000000000..6f4ce71c9
 +}
 diff --git a/transport/v2rayxhttp/xpadding.go b/transport/v2rayxhttp/xpadding.go
 new file mode 100644
-index 000000000..f708029ca
+index 0000000..f708029
 --- /dev/null
 +++ b/transport/v2rayxhttp/xpadding.go
 @@ -0,0 +1,273 @@

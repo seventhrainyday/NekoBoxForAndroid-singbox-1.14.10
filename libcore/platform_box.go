@@ -127,40 +127,71 @@ func (w *boxPlatformInterfaceWrapper) UsePlatformConnectionOwnerFinder() bool {
 	return true
 }
 
+// debugLog 写一行到 App 日志（neko.log），前缀 [Debug] [libcore]。
+func debugLog(format string, args ...any) {
+	neko_log.LogWriter.Write([]byte("[Debug] [libcore] " + fmt.Sprintf(format, args...) + "\n"))
+}
+
 func (w *boxPlatformInterfaceWrapper) FindConnectionOwner(request *adapter.FindConnectionOwnerRequest) (*adapter.ConnectionOwner, error) {
 	var uid int32
+	proto := "?"
+	var network string
+	switch request.IpProtocol {
+	case syscall.IPPROTO_TCP:
+		proto = "tcp"
+		network = "tcp"
+	case syscall.IPPROTO_UDP:
+		proto = "udp"
+		network = "udp"
+	default:
+		debugLog("FindConnectionOwner proto=%d %s:%d -> %s:%d => failed: unknown protocol", request.IpProtocol, request.SourceAddress, request.SourcePort, request.DestinationAddress, request.DestinationPort)
+		return nil, E.New("unknown network protocol: ", request.IpProtocol)
+	}
+	tuple := fmt.Sprintf("%s %s:%d -> %s:%d", proto, request.SourceAddress, request.SourcePort, request.DestinationAddress, request.DestinationPort)
+	sourceAddr, serr := netip.ParseAddr(request.SourceAddress)
+	destinationAddr, derr := netip.ParseAddr(request.DestinationAddress)
+	var source, destination netip.AddrPort
+	if serr == nil && derr == nil {
+		source = netip.AddrPortFrom(sourceAddr, uint16(request.SourcePort))
+		destination = netip.AddrPortFrom(destinationAddr, uint16(request.DestinationPort))
+	}
 	if useProcfs {
-		var network string
-		switch request.IpProtocol {
-		case syscall.IPPROTO_TCP:
-			network = "tcp"
-		case syscall.IPPROTO_UDP:
-			network = "udp"
-		default:
-			return nil, E.New("unknown network protocol: ", request.IpProtocol)
+		if serr != nil {
+			debugLog("FindConnectionOwner %s => failed: bad source addr: %v", tuple, serr)
+			return nil, serr
 		}
-		sourceAddr, err := netip.ParseAddr(request.SourceAddress)
-		if err != nil {
-			return nil, err
+		if derr != nil {
+			debugLog("FindConnectionOwner %s => failed: bad destination addr: %v", tuple, derr)
+			return nil, derr
 		}
-		destinationAddr, err := netip.ParseAddr(request.DestinationAddress)
-		if err != nil {
-			return nil, err
-		}
-		source := netip.AddrPortFrom(sourceAddr, uint16(request.SourcePort))
-		destination := netip.AddrPortFrom(destinationAddr, uint16(request.DestinationPort))
 		uid = procfs.ResolveSocketByProcSearch(network, source, destination)
 		if uid == -1 {
+			debugLog("FindConnectionOwner %s => failed: procfs: not found", tuple)
 			return nil, E.New("procfs: not found")
 		}
 	} else {
 		var err error
 		uid, err = intfBox.FindConnectionOwner(request.IpProtocol, request.SourceAddress, request.SourcePort, request.DestinationAddress, request.DestinationPort)
 		if err != nil {
+			debugLog("FindConnectionOwner %s => failed: %v", tuple, err)
 			return nil, err
 		}
+		if uid < 0 && serr == nil && derr == nil {
+			// ConnectivityManager.getConnectionOwnerUid() 返回 -1（部分模拟器/容器里 netd 的 sock_diag 不可用），
+			// 回退到 /proc/net/{tcp,udp}[6] 按本地地址:端口找 uid。
+			fallbackUid := procfs.ResolveSocketByProcSearch(network, source, destination)
+			if fallbackUid >= 0 {
+				debugLog("FindConnectionOwner %s => platform uid=-1, procfs fallback uid=%d", tuple, fallbackUid)
+				uid = fallbackUid
+			}
+		}
 	}
-	packageName, _ := intfBox.PackageNameByUid(uid)
+	packageName, pkgErr := intfBox.PackageNameByUid(uid)
+	if pkgErr != nil {
+		debugLog("FindConnectionOwner %s => uid=%d package lookup failed: %v", tuple, uid, pkgErr)
+	} else {
+		debugLog("FindConnectionOwner %s => uid=%d package=%s", tuple, uid, packageName)
+	}
 	return &adapter.ConnectionOwner{
 		UserId:              uid,
 		AndroidPackageNames: []string{packageName},
@@ -183,8 +214,26 @@ func (w *boxPlatformInterfaceWrapper) CancelNotification(identifier string, type
 	return nil
 }
 
+// MyInterfaceAddress 返回 TUN 的客户端地址（172.19.0.1 / fdfe:dcba:9876::1，由 Kotlin 侧从
+// VpnService.PRIVATE_VLAN4_CLIENT / PRIVATE_VLAN6_CLIENT 传入，避免两处硬编码漂移）。
+// sing-box 的 route.isLocalSource() 用它判断「源地址是不是本机 TUN 来的」，
+// 否则 searchProcessInfo() 整段被跳过，按应用/uid 的路由规则永远不会命中。
 func (w *boxPlatformInterfaceWrapper) MyInterfaceAddress() []netip.Addr {
-	return nil
+	raw := intfBox.MyInterfaceAddress()
+	var addrs []netip.Addr
+	for _, item := range strings.Split(raw, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		addr, err := netip.ParseAddr(item)
+		if err != nil {
+			debugLog("MyInterfaceAddress: bad address %q: %v", item, err)
+			continue
+		}
+		addrs = append(addrs, addr)
+	}
+	return addrs
 }
 
 func (w *boxPlatformInterfaceWrapper) UsePlatformNeighborResolver() bool {

@@ -3,6 +3,26 @@
 本仓库是 [behindflower/NekoBoxForAndroid](https://github.com/behindflower/NekoBoxForAndroid) 的修改版：
 libcore 换成官方 sing-box **v1.14.10**，并新增 **tsubasa** 协议支持。
 
+## v1.5.9-mod-01
+
+### 修复：路由「按应用」规则不命中（user_id 规则永远走 final）+ 内核升到 sing-box 1.14.11
+
+**根因**：sing-box `route/process_cache.go` 的 `searchProcessInfo()` 先判 `isLocalSource(source)`；
+TUN 进来的流量源地址是 TUN 客户端地址 `172.19.0.1`，而 libcore `platform_box.go` 的
+`MyInterfaceAddress()` 返回 nil，`InterfaceFinder` 也认不出该地址 → 进程查找整段被跳过，
+日志既没有 `found package name` 也没有 `failed to search process`，`user_id=[...]` 规则永不命中，全走 final。
+
+**修复**
+- `libcore/platform_java.go`：`BoxPlatformInterface` 新增 `MyInterfaceAddress() string`。
+- `NativeInterface.kt`：实现 `myInterfaceAddress()` = `VpnService.PRIVATE_VLAN4_CLIENT + "," + VpnService.PRIVATE_VLAN6_CLIENT`
+  （172.19.0.1 / fdfe:dcba:9876::1，从 Kotlin 侧常量传入，避免两处硬编码漂移）。
+- `libcore/platform_box.go`：`MyInterfaceAddress()` 解析该字符串返回 `[]netip.Addr`；
+  `FindConnectionOwner()` 增加 debug 日志（四元组、uid、包名、失败原因）；
+  平台 `getConnectionOwnerUid()` 返回 -1 时（模拟器/容器里 netd sock_diag 不可用）回退 `/proc/net/{tcp,udp}[6]` 查 uid。
+- 内核 **sing-box 1.14.10 → 1.14.11**（官方稳定版，仅 fixes and improvements）；完整 patch 重新应用到
+  1.14.11（`buildScript/lib/core/patches/sing-box-v1.14.11-neko.patch`），`get_source_env.sh` / `upstream.conf` 同步更新；
+  干净克隆 v1.14.11 → `git apply` → `go build` 通过。
+
 ## v1.5.8-mod-01
 
 ### 修复「检查更新」：查的是上游仓库 + 版本比较是 contains/!=，会把 1.5.7 提示降级到 1.4.2

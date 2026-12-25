@@ -26,7 +26,7 @@ export COMMIT_SING_BOX_REF1ND="d1184b6cd26159397c841f6e294b7e78fbd70fec"
 # starifly: previous NB4A pin (XHTTP line)
 export COMMIT_SING_BOX_STARIFLY="83983fc4c0074746962c5202d16f0b46af26418f"
 # upstream: official SagerNet/sing-box latest stable release (tag)
-export COMMIT_SING_BOX_UPSTREAM="v1.14.10"
+export COMMIT_SING_BOX_UPSTREAM="v1.14.11"
 export COMMIT_LIBNEKO="1c47a3af71990a7b2192e03292b4d246c308ef0b"
 
 # Load conf unless already overridden by environment.
@@ -44,8 +44,8 @@ case "$SING_BOX_UPSTREAM" in
     export SING_BOX_UPSTREAM_NAME="upstream"
     export SING_BOX_REPO="$SING_BOX_REPO_UPSTREAM"
     export COMMIT_SING_BOX="$COMMIT_SING_BOX_UPSTREAM"
-    export SING_BOX_DIR_NAME="sing-box.v1.14.10"
-    export SING_BOX_PATCH="${_CORE_DIR}/patches/sing-box-v1.14.10-neko.patch"
+    export SING_BOX_DIR_NAME="sing-box.v1.14.11"
+    export SING_BOX_PATCH="${_CORE_DIR}/patches/sing-box-v1.14.11-neko.patch"
     ;;
   starifly|old|rollback)
     export SING_BOX_UPSTREAM_NAME="starifly"

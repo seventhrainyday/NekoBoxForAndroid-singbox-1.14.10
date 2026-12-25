@@ -19,7 +19,16 @@ source version. Please do not download it.**
 
 https://t.me/Matsuridayo
 
-本 fork（sing-box 1.14.10 + tsubasa）的更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+本 fork（sing-box 1.14.11 + tsubasa）的更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 本 fork 最近一次更新 / Latest fork changes (v1.5.9-mod-01)
+- 内核 sing-box **1.14.10 → 1.14.11**（官方稳定版，仅 fixes and improvements）；tsubasa / xhttp / kcp /
+  vless-encryption 等 patch 重新应用到 1.14.11，干净克隆 `git apply` 可复现。
+- 修复「路由按应用规则不命中」：`MyInterfaceAddress()` 返回 TUN 客户端地址（`172.19.0.1` /
+  `fdfe:dcba:9876::1`，从 Kotlin 的 `VpnService.PRIVATE_VLAN4_CLIENT/PRIVATE_VLAN6_CLIENT` 传入），
+  sing-box `route.isLocalSource()` 才认得出 TUN 源地址，进程/包名查找才会执行，`user_id` 规则才能命中。
+- `FindConnectionOwner` 增加 debug 诊断日志（四元组 / uid / 包名 / 失败原因）。
+- 详见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 项目主页 & 文档 / Homepage & Documents
 
